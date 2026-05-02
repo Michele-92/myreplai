@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>myreplai</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --glass-bg:       rgba(255,255,255,0.055);
+  --glass-border:   rgba(255,255,255,0.13);
+  --glass-shadow:   0 8px 40px rgba(0,0,0,0.45);
+  --glass-inset:    inset 0 0 0 0.5px rgba(255,255,255,0.1);
+  --accent:         #a78bfa;
+  --accent-soft:    rgba(167,139,250,0.15);
+  --text:           rgba(255,255,255,0.92);
+  --text-muted:     rgba(255,255,255,0.38);
+  --text-dim:       rgba(255,255,255,0.6);
+  --radius:         20px;
+  --radius-sm:      12px;
+}
+
+body {
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  font-weight: 500;
+  background: #07080f;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Background ── */
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.55;
+  animation: orbFloat var(--dur,16s) ease-in-out infinite alternate;
+}
+.orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #6d28d9, transparent 70%); top: -200px; left: -150px; --dur:18s; }
+.orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #1d4ed8, transparent 70%); bottom: -150px; right: -100px; --dur:22s; --x1:30px; --y1:-40px; }
+.orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, #7c3aed, transparent 70%); top: 50%; left: 50%; --dur:14s; --x1:-20px; --y1:30px; opacity: 0.3; }
+@keyframes orbFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  33%  { transform: translate(var(--x1,40px),var(--y1,-30px)) scale(1.08); }
+  66%  { transform: translate(var(--x2,-20px),var(--y2,20px)) scale(0.94); }
+  100% { transform: translate(var(--x3,25px),var(--y3,-15px)) scale(1.05); }
+}
+
+/* ── Layout ── */
+.shell {
+  position: relative;
+  z-index: 10;
+  width: 680px;
+  max-width: 96vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+}
+
+/* ── Centered state (before first message) ── */
+.shell.centered {
+  justify-content: center;
+}
+.shell.centered .canvas {
+  display: none;
+}
+.shell.centered .input-area {
+  padding-top: 0;
+}
+.shell.centered #interestBar {
+  display: none !important;
+}
+
+/* ── Transition when leaving centered ── */
+.shell {
+  transition: justify-content 0s;
+}
+.input-area {
+  transition: padding-top 1.2s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ── Chat Canvas ── */
+.canvas {
+  flex: 1;
+  overflow-y: auto;
+  padding: 48px 4px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.08) transparent;
+}
+.canvas::-webkit-scrollbar { width: 4px; }
+.canvas::-webkit-scrollbar-track { background: transparent; }
+.canvas::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+
+/* ── Chat Entries ── */
+.entry {
+  margin-bottom: 32px;
+  animation: entryIn 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes entryIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.entry-question {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(167,139,250,0.7);
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+.entry-answer {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.entry-answer strong { color: var(--text); font-weight: 600; }
+.entry-answer em    { color: var(--accent); font-style: normal; }
+
+/* ── Contact Card ── */
+.contact-card {
+  margin-top: 16px;
+  background: rgba(15,15,25,0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 18px;
+  overflow: hidden;
+  animation: entryIn 0.4s cubic-bezier(0.22,1,0.36,1);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+}
+
+/* Header stripe */
+.contact-card-header {
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.02);
+}
+.contact-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 3px;
+}
+.contact-card-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  line-height: 1.5;
+}
+
+/* Form body */
+.contact-form-body {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.contact-field label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+}
+
+/* Two-column row for Name + Firma */
+.contact-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.contact-card input,
+.contact-card textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(255,255,255,0.14);
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-size: 13px;
+  color: #fff;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  resize: none;
+  box-sizing: border-box;
+}
+.contact-card input::placeholder,
+.contact-card textarea::placeholder {
+  color: rgba(255,255,255,0.2);
+}
+.contact-card input:focus,
+.contact-card textarea:focus {
+  border-color: rgba(167,139,250,0.7);
+  background: rgba(167,139,250,0.07);
+  box-shadow: 0 0 0 3px rgba(167,139,250,0.12);
+}
+
+/* GDPR */
+.contact-gdpr {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.3);
+  line-height: 1.55;
+  cursor: pointer;
+  margin-top: 2px;
+}
+.contact-gdpr-box {
+  width: 16px; height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.contact-gdpr-box.checked {
+  background: #7c3aed;
+  border-color: #7c3aed;
+}
+.contact-gdpr-box.checked::after {
+  content: "✓";
+  font-size: 10px;
+  color: #fff;
+  font-weight: 700;
+}
+.contact-gdpr input[type="checkbox"] { display: none; }
+
+/* Submit button */
+.contact-submit-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #6d28d9, #1d4ed8);
+  box-shadow: 0 4px 20px rgba(109,40,217,0.45);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.contact-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(109,40,217,0.55);
+}
+.contact-submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* Status messages */
+.contact-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(52,211,153,0.08);
+  border: 1px solid rgba(52,211,153,0.22);
+  border-radius: 11px;
+  font-size: 13px;
+  color: rgba(52,211,153,0.95);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.contact-error {
+  padding: 10px 14px;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 11px;
+  font-size: 12.5px;
+  color: rgba(248,113,113,0.9);
+  margin-top: 4px;
+}
+
+/* Spinner */
+.contact-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Typing Indicator ── */
+.typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 20px;
+  animation: fadeUp 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* ── Scan Animation ── */
+.scan-wrap {
+  position: relative;
+  width: 42px; height: 52px; flex-shrink: 0;
+}
+
+/* Dokument */
+.scan-doc {
+  position: absolute; inset: 0;
+}
+
+/* Highlight-Zeilen auf dem Dokument */
+.scan-lines {
+  position: absolute;
+  top: 14px; left: 7px; right: 7px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.scan-line {
+  height: 2.5px; border-radius: 2px;
+  background: rgba(167,139,250,0.25);
+  animation: lineGlow 2.4s ease-in-out infinite;
+}
+.scan-line:nth-child(1) { width: 85%; animation-delay: 0s; }
+.scan-line:nth-child(2) { width: 70%; animation-delay: 0.15s; }
+.scan-line:nth-child(3) { width: 90%; animation-delay: 0.3s; }
+.scan-line:nth-child(4) { width: 60%; animation-delay: 0.45s; }
+@keyframes lineGlow {
+  0%,100% { background: rgba(167,139,250,0.2); }
+  50%      { background: rgba(167,139,250,0.55); }
+}
+
+/* Lupe */
+.scan-lupe {
+  position: absolute;
+  width: 18px; height: 18px;
+  animation: lupeMove 2.4s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+@keyframes lupeMove {
+  0%   { top: 10px; left: 2px;  opacity: 0; }
+  8%   { opacity: 1; }
+  40%  { top: 10px; left: 20px; opacity: 1; }
+  50%  { top: 26px; left: 20px; opacity: 1; }
+  90%  { top: 26px; left: 2px;  opacity: 1; }
+  96%  { opacity: 0; }
+  100% { top: 10px; left: 2px;  opacity: 0; }
+}
+
+/* Scan-Glow unter der Lupe */
+.scan-glow {
+  position: absolute;
+  width: 14px; height: 3px;
+  border-radius: 50%;
+  background: rgba(167,139,250,0.6);
+  filter: blur(3px);
+  animation: lupeMove 2.4s cubic-bezier(0.45,0,0.55,1) infinite;
+  transform: translateY(14px) translateX(2px);
+}
+
+.typing-label {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.01em;
+  font-style: italic;
+  transition: opacity 0.3s;
+}
+
+/* ── Interesse Button ── */
+.interest-bar {
+  display: none;
+  padding: 10px 0 2px;
+  animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1);
+}
+.interest-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(109,40,217,0.22), rgba(29,78,216,0.18));
+  border: 1px solid rgba(167,139,250,0.28);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: -0.02em;
+  transition: all 0.22s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: 0 4px 24px rgba(109,40,217,0.2), inset 0 1px 0 rgba(255,255,255,0.07);
+  position: relative;
+  overflow: hidden;
+}
+.interest-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(167,139,250,0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.interest-btn:hover::before { opacity: 1; }
+.interest-btn:hover {
+  border-color: rgba(167,139,250,0.5);
+  box-shadow: 0 6px 28px rgba(109,40,217,0.32), inset 0 1px 0 rgba(255,255,255,0.1);
+  transform: translateY(-1px);
+}
+.interest-btn-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(167,139,250,0.18);
+  border: 1px solid rgba(167,139,250,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.interest-btn-text { display: flex; flex-direction: column; align-items: flex-start; }
+.interest-btn-label { font-size: 13.5px; font-weight: 650; color: #fff; }
+.interest-btn-sub   { font-size: 11px; color: rgba(255,255,255,0.35); font-weight: 400; margin-top: 1px; }
+
+/* ── Centered Heading ── */
+.center-heading {
+  text-align: center;
+  margin-bottom: 16px;
+  animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1);
+}
+.center-heading h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.center-heading p {
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.shell:not(.centered) .center-heading { display: none; }
+
+/* ── Input Area ── */
+.input-area {
+  padding-top: 8px;
+  animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) 0.15s both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.input-glass {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 999px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-glass:focus-within {
+  border-color: rgba(167,139,250,0.4);
+  box-shadow: 0 0 0 3px rgba(167,139,250,0.08);
+}
+textarea {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: none;
+  max-height: 120px;
+  min-height: 24px;
+  height: 24px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 3px 0;
+}
+textarea::placeholder { color: var(--text-muted); }
+textarea::-webkit-scrollbar { display: none; }
+
+.send-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.75);
+  background: linear-gradient(135deg, #6d28d9, #1d4ed8);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 4px 16px rgba(109,40,217,0.4);
+}
+.send-btn.visible { opacity: 1; pointer-events: auto; transform: scale(1); }
+.send-btn:hover:not(:disabled) { filter: brightness(1.15); transform: scale(1.06); }
+.send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: scale(1); }
+.send-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+.input-hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  opacity: 0.6;
+}
+.input-hint a { color: var(--accent); text-decoration: none; }
+
+/* ── Follow-up Suggestions ── */
+.followups {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: entryIn 0.4s cubic-bezier(0.22,1,0.36,1) 0.15s both;
+}
+.followup-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 4px 2px;
+  border-radius: 8px;
+  transition: opacity 0.15s;
+  width: fit-content;
+}
+.followup-item:hover { opacity: 0.7; }
+.followup-arrow {
+  color: rgba(255,255,255,0.25);
+  font-size: 14px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.followup-text {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.4;
+  transition: color 0.15s;
+}
+.followup-item:hover .followup-text { color: rgba(255,255,255,0.85); }
+
+/* ── Markdown basic ── */
+.md-bold  { font-weight: 650; color: var(--text); }
+.md-list  { margin: 6px 0 6px 16px; }
+.md-li    { margin: 3px 0; }
+
+/* ── Loading overlay ── */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: #07080f;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  transition: opacity 0.4s ease;
+}
+.loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.loader {
+  width: 32px; height: 32px;
+  border: 2px solid rgba(167,139,250,0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-overlay p { font-size: 13px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loader"></div>
+  <p>Profil wird geladen…</p>
+</div>
+
+<div class="shell centered" id="shell">
+
+  <!-- Chat Canvas -->
+  <div class="canvas" id="canvas">
+    <!-- Trial Counter Bar (sticky top, nur für Trial-User) -->
+    <div id="trialBar" style="display:none;position:sticky;top:0;z-index:5;padding:8px 0 4px;background:linear-gradient(to bottom,#07080f 60%,transparent);"></div>
+  </div>
+
+  <!-- Interesse Button (erscheint nach erstem Exchange) -->
+  <div class="interest-bar" id="interestBar">
+    <button class="interest-btn" onclick="showInterestForm()">
+      <div class="interest-btn-icon">🤝</div>
+      <div class="interest-btn-text">
+        <span class="interest-btn-label">Ich bin interessiert</span>
+        <span class="interest-btn-sub">Kontaktdaten hinterlassen</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <!-- Heading (nur im centered state sichtbar) -->
+    <div class="center-heading" id="centerHeading">
+      <h1 id="centerTitle">Hallo! Wie kann ich helfen?</h1>
+      <p id="centerSub">Stell mir Fragen über Skills, Erfahrungen oder Verfügbarkeit.</p>
+    </div>
+    <div class="input-glass">
+      <textarea
+        id="input"
+        placeholder="Stellen Sie mir eine Frage…"
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Senden">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="input-hint">
+      Powered by <a href="/" target="_blank">myreplai</a> — KI kann Fehler machen
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+const username     = location.pathname.split("/chat/")[1]?.replace(/\/$/, "") || "";
+let profile        = null;
+let sessionToken   = "";
+let history        = [];
+let isStreaming    = false;
+let availability   = { available: true, next_available: null, note: "" };
+let firstExchangeDone = false;
+let isTrial        = false;
+let trialRemaining = 10;
+let trialLimit     = 10;
+
+// ── Init ───────────────────────────────────────────────────────
+async function init() {
+  if (!username) {
+    hideLoading();
+    return;
+  }
+
+  try {
+    // Session erstellen (Profil wird mitgeliefert)
+    const resp = await fetch(`/api/public/chat/${username}/session`, { method: "POST" });
+    if (!resp.ok) throw new Error("Profil nicht gefunden");
+
+    const data  = await resp.json();
+    sessionToken   = data.session_token;
+    profile        = data.profile;
+    availability   = data.availability || availability;
+    isTrial        = data.is_trial || false;
+    trialRemaining = data.trial_remaining ?? 10;
+    trialLimit     = data.trial_daily_limit ?? 10;
+
+    // Seiten-Titel setzen
+    document.title = `${profile.full_name} — myreplai`;
+
+    // Trial-Counter einblenden
+    if (isTrial) updateTrialBar(trialRemaining, trialLimit);
+
+    // Centered Heading personalisieren
+    const firstName = profile.full_name?.split(" ")[0] || "";
+    document.getElementById("centerTitle").textContent =
+      `Hallo! Ich bin ${firstName}s Assistent.`;
+    startSubRotation();
+
+    hideLoading();
+  } catch (e) {
+    hideLoading();
+  }
+}
+
+function hideLoading() {
+  const overlay = document.getElementById("loadingOverlay");
+  overlay.classList.add("hidden");
+  setTimeout(() => overlay.remove(), 400);
+}
+
+// ── Trial Counter Bar ──────────────────────────────────────────
+function updateTrialBar(remaining, limit) {
+  const bar = document.getElementById("trialBar");
+  if (!bar) return;
+  const pct = Math.max(0, Math.round((remaining / limit) * 100));
+  // Farbe: grün → gelb → rot
+  const color = remaining > limit * 0.5 ? "#34d399"
+              : remaining > limit * 0.2 ? "#fbbf24"
+              : "#f87171";
+  bar.style.display = "block";
+  bar.innerHTML = `
+    <div style="
+      display:flex;align-items:center;gap:10px;
+      padding:7px 14px;margin-bottom:8px;
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.07);
+      border-radius:10px;font-size:12px;
+      color:rgba(255,255,255,0.55);
+    ">
+      <div style="flex:1;background:rgba(255,255,255,0.08);border-radius:4px;height:4px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${color};border-radius:4px;transition:width 0.4s ease;"></div>
+      </div>
+      <span style="white-space:nowrap;color:${color};font-weight:600;">
+        ${remaining} / ${limit} Nachrichten heute
+      </span>
+    </div>`;
+}
+
+function showLimitReachedCard(targetEl) {
+  const canvas = document.getElementById("canvas");
+  const card = document.createElement("div");
+  card.style.cssText = `
+    margin:20px 0;padding:20px 22px;
+    background:rgba(251,191,36,0.07);
+    border:1px solid rgba(251,191,36,0.18);
+    border-radius:16px;text-align:center;
+  `;
+  card.innerHTML = `
+    <div style="font-size:28px;margin-bottom:10px;">☕</div>
+    <div style="font-size:15px;font-weight:650;color:rgba(255,255,255,0.9);margin-bottom:6px;">
+      Tägliches Limit erreicht
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:16px;">
+      Für heute sind alle kostenlosen Nachrichten aufgebraucht.<br>
+      Morgen stehen wieder <strong>${trialLimit}</strong> Nachrichten zur Verfügung —<br>
+      oder kontaktiere mich direkt:
+    </div>
+    <button onclick="showInterestForm()" style="
+      padding:9px 20px;border:none;border-radius:999px;
+      background:rgba(167,139,250,0.18);color:#a78bfa;
+      font-size:13px;font-weight:600;cursor:pointer;
+      border:1px solid rgba(167,139,250,0.25);
+      transition:background 0.2s;
+    " onmouseover="this.style.background='rgba(167,139,250,0.28)'"
+       onmouseout="this.style.background='rgba(167,139,250,0.18)'">
+      Direkt Kontakt aufnehmen →
+    </button>`;
+  canvas.appendChild(card);
+  card.scrollIntoView({ behavior: "smooth", block: "end" });
+  // Input-Placeholder aktualisieren
+  const inp = document.getElementById("input");
+  if (inp) {
+    inp.placeholder = "Tageslimit erreicht — bis morgen!";
+    inp.disabled = true;
+    inp.style.opacity = "0.4";
+  }
+  document.getElementById("sendBtn")?.classList.remove("visible");
+}
+
+// ── Send ───────────────────────────────────────────────────────
+function sendSuggestion(el) {
+  document.getElementById("input").value = el.textContent;
+  sendMessage();
+}
+
+async function sendMessage() {
+  const input = document.getElementById("input");
+  const msg   = input.value.trim();
+  if (!msg || isStreaming) return;
+
+  input.value = "";
+  autoResize(input);
+  document.getElementById("sendBtn").classList.remove("visible");
+  // Alle alten Follow-up Vorschläge entfernen
+  document.querySelectorAll(".followups").forEach(el => el.remove());
+  hideWelcome();
+  isStreaming = true;
+  setSendDisabled(true);
+
+  // User-Frage rendern
+  const { answerEl } = appendEntry(msg, "");
+
+  // Typing-Indikator
+  const typing = appendTyping();
+
+  try {
+    const resp = await fetch(`/api/public/chat/${username}/message`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message:       msg,
+        history:       history,
+        session_token: sessionToken,
+      }),
+    });
+
+    if (!resp.ok) throw new Error("Fehler beim Senden");
+
+    let fullAnswer = "";
+    let typingRemoved = false;
+    let followUpsDone = false;
+
+    const reader  = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let   buffer  = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n\n");
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        try {
+          const payload = JSON.parse(line.slice(5).trim());
+
+          if (payload.delta !== undefined) {
+            // Typing-Bubble erst beim ersten Wort entfernen
+            if (!typingRemoved) { typing.remove(); typingRemoved = true; }
+            fullAnswer += payload.delta;
+            answerEl.innerHTML = renderMarkdown(fullAnswer);
+            scrollToBottom();
+          }
+
+          if (payload.trial_info) {
+            trialRemaining = payload.trial_info.remaining;
+            updateTrialBar(trialRemaining, trialLimit);
+          }
+
+          if (payload.done && !followUpsDone) {
+            followUpsDone = true;
+
+            if (payload.limit_reached) {
+              // Limit erreicht — elegante Nachricht statt Antwort
+              typing.remove();
+              showLimitReachedCard(answerEl.closest(".entry") || canvas);
+              isStreaming = false;
+              setSendDisabled(true); // Input sperren
+              return;
+            }
+
+            history.push(
+              { role: "user",      content: msg        },
+              { role: "assistant", content: fullAnswer  },
+            );
+            // Streaming beenden bevor Follow-ups gezeigt werden
+            isStreaming = false;
+            setSendDisabled(false);
+            input.focus();
+            appendFollowUps(msg, answerEl.closest(".entry"));
+            // Nach erstem Exchange: "Ich bin interessiert" Button einblenden
+            if (!firstExchangeDone) {
+              firstExchangeDone = true;
+              document.getElementById("interestBar").style.display = "block";
+            }
+          }
+
+          if (payload.error) {
+            answerEl.textContent = "Fehler: " + payload.error;
+          }
+        } catch {}
+      }
+    }
+  } catch (e) {
+    try { typing.remove(); } catch {}
+    if (answerEl) answerEl.textContent = "Verbindungsfehler. Bitte versuche es erneut.";
+  } finally {
+    isStreaming = false;
+    setSendDisabled(false);
+    input.focus();
+  }
+}
+
+// ── Subtitle Rotation ──────────────────────────────────────────
+const SUB_SENTENCES = [
+  "Frag mich nach meinen Skills und Technologien.",
+  "Was möchtest du über meine Erfahrungen wissen?",
+  "Bin ich für dein Projekt verfügbar?",
+  "Welche Projekte habe ich bisher umgesetzt?",
+  "Was sind meine größten Stärken?",
+  "Wie sieht mein Werdegang aus?",
+  "Stell mir eine Frage — ich beantworte sie gerne.",
+];
+let subIdx = 0;
+let subTimer = null;
+
+function startSubRotation() {
+  const el = document.getElementById("centerSub");
+  if (!el) return;
+  el.textContent = SUB_SENTENCES[0];
+  subTimer = setInterval(() => {
+    el.style.opacity = "0";
+    el.style.transform = "translateY(6px)";
+    setTimeout(() => {
+      subIdx = (subIdx + 1) % SUB_SENTENCES.length;
+      el.textContent = SUB_SENTENCES[subIdx];
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
+    }, 350);
+  }, 6000);
+}
+
+function stopSubRotation() {
+  clearInterval(subTimer);
+}
+
+// ── DOM Helpers ────────────────────────────────────────────────
+function hideWelcome() {
+  stopSubRotation();
+  const shell = document.getElementById("shell");
+  if (!shell.classList.contains("centered")) return;
+
+  // Canvas vorbereiten aber noch unsichtbar
+  const canvas = document.getElementById("canvas");
+  canvas.style.opacity = "0";
+  canvas.style.transition = "opacity 0.6s ease 0.3s";
+
+  shell.classList.remove("centered");
+
+  // Canvas sanft einblenden
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      canvas.style.opacity = "1";
+    });
+  });
+}
+
+function appendEntry(question, answerInit) {
+  const canvas   = document.getElementById("canvas");
+  const div      = document.createElement("div");
+  div.className  = "entry";
+  const qEl      = document.createElement("div");
+  qEl.className  = "entry-question";
+  qEl.textContent = question;
+  const aEl      = document.createElement("div");
+  aEl.className  = "entry-answer";
+  aEl.innerHTML  = answerInit;
+  div.appendChild(qEl);
+  div.appendChild(aEl);
+  canvas.appendChild(div);
+  scrollToBottom();
+  return { entry: div, answerEl: aEl };
+}
+
+function appendTyping() {
+  const canvas = document.getElementById("canvas");
+  const div    = document.createElement("div");
+  div.className = "typing-bubble";
+  div.innerHTML = `
+    <div class="scan-wrap">
+      <!-- Dokument SVG -->
+      <svg class="scan-doc" viewBox="0 0 42 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="40" height="50" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(167,139,250,0.3)" stroke-width="1.5"/>
+        <path d="M27 1v10h14" stroke="rgba(167,139,250,0.3)" stroke-width="1.5" fill="none"/>
+        <path d="M27 1l14 10" stroke="rgba(167,139,250,0.2)" stroke-width="1"/>
+      </svg>
+      <!-- Textzeilen -->
+      <div class="scan-lines">
+        <div class="scan-line"></div>
+        <div class="scan-line"></div>
+        <div class="scan-line"></div>
+        <div class="scan-line"></div>
+      </div>
+      <!-- Lupe SVG -->
+      <svg class="scan-lupe" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="7.5" cy="7.5" r="5.5" stroke="#a78bfa" stroke-width="1.8"/>
+        <circle cx="7.5" cy="7.5" r="3" fill="rgba(167,139,250,0.1)"/>
+        <line x1="11.5" y1="11.5" x2="16" y2="16" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <div class="scan-glow"></div>
+    </div>
+    <span class="typing-label" id="typingLabel">Durchsuche Dokumente…</span>`;
+
+  canvas.appendChild(div);
+  scrollToBottom();
+
+  // Label rotieren
+  const labels = ["Durchsuche Dokumente…", "Analysiere Kontext…", "Formuliere Antwort…"];
+  let i = 0;
+  const el = div.querySelector("#typingLabel");
+  const timer = setInterval(() => {
+    i = (i + 1) % labels.length;
+    if (el) { el.style.opacity = "0"; setTimeout(() => { if(el) { el.textContent = labels[i]; el.style.opacity = "1"; }}, 250); }
+  }, 2400);
+
+  const orig = div.remove.bind(div);
+  div.remove = () => { clearInterval(timer); orig(); };
+
+  return div;
+}
+
+function showInterestForm() {
+  // Button ausblenden
+  document.getElementById("interestBar").style.display = "none";
+  // Formular direkt im Canvas einblenden
+  const canvas = document.getElementById("canvas");
+  // Vorhandene Karte nicht doppelt einblenden
+  if (document.getElementById("contactCard")) {
+    document.getElementById("contactCard").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  const wrapper = document.createElement("div");
+  canvas.appendChild(wrapper);
+  appendContactCardTo(wrapper);
+  scrollToBottom();
+}
+
+function appendContactCardTo(container) {
+  const firstName = profile?.full_name?.split(" ")[0] || "den Besitzer";
+  const notAvail  = !availability.available && availability.next_available;
+  const availHint = notAvail
+    ? `<div style="margin-bottom:14px;padding:10px 12px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:10px;font-size:12.5px;color:rgba(245,158,11,0.9);">
+        ⏰ ${firstName} ist aktuell nicht verfügbar und wieder erreichbar: <strong>${availability.next_available}</strong>.<br>
+        Hinterlasse deine Daten — du wirst automatisch benachrichtigt sobald ${firstName} wieder da ist.
+       </div>`
+    : "";
+
+  const card = document.createElement("div");
+  card.className = "contact-card";
+  card.id = "contactCard";
+  card.innerHTML = `
+    <div class="contact-card-header">
+      <div class="contact-card-title">Kontakt hinterlassen</div>
+      <div class="contact-card-sub">Deine Daten werden direkt an ${firstName} weitergeleitet.${availHint ? "<br>" + availHint.replace(/<[^>]+>/g,"") : ""}</div>
+    </div>
+    <div class="contact-form-body">
+      <div class="contact-field-row">
+        <div class="contact-field">
+          <label>Name *</label>
+          <input type="text" id="ccName" placeholder="Max Mustermann" autocomplete="name"/>
+        </div>
+        <div class="contact-field">
+          <label>Firma</label>
+          <input type="text" id="ccCompany" placeholder="XYZ GmbH" autocomplete="organization"/>
+        </div>
+      </div>
+      <div class="contact-field">
+        <label>E-Mail *</label>
+        <input type="email" id="ccEmail" placeholder="max@firma.de" autocomplete="email"/>
+      </div>
+      <div class="contact-field">
+        <label>Nachricht <span style="font-weight:400;text-transform:none;letter-spacing:0;opacity:.6">(optional)</span></label>
+        <textarea id="ccMessage" rows="2" placeholder="Kurze Nachricht…"></textarea>
+      </div>
+      <label class="contact-gdpr" onclick="toggleGdpr()">
+        <div class="contact-gdpr-box" id="ccGdprBox"></div>
+        <input type="checkbox" id="ccGdpr"/>
+        <span>Ich stimme zu, dass meine Kontaktdaten per E-Mail an den Profilinhaber weitergeleitet werden.</span>
+      </label>
+      <button class="contact-submit-btn" id="ccSubmitBtn" onclick="submitContact()">
+        <span>Absenden</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+      <div id="ccStatus"></div>
+    </div>
+  `;
+  container.appendChild(card);
+  setTimeout(() => document.getElementById("ccName")?.focus(), 100);
+}
+
+function appendContactCard() {
+  if (document.getElementById("contactCard")) return;
+  // Letzte entry-answer nehmen (kein fixer ID-Anker mehr)
+  const allAnswers = document.querySelectorAll(".entry-answer");
+  const answerEl   = allAnswers[allAnswers.length - 1];
+  if (!answerEl) return;
+  const wrapper = document.createElement("div");
+  answerEl.after(wrapper);
+  appendContactCardTo(wrapper);
+  scrollToBottom();
+}
+
+function toggleGdpr() {
+  const cb  = document.getElementById("ccGdpr");
+  const box = document.getElementById("ccGdprBox");
+  if (!cb || !box) return;
+  cb.checked = !cb.checked;
+  box.classList.toggle("checked", cb.checked);
+}
+
+async function submitContact() {
+  const name    = document.getElementById("ccName")?.value.trim()    || "";
+  const company = document.getElementById("ccCompany")?.value.trim() || "";
+  const email   = document.getElementById("ccEmail")?.value.trim()   || "";
+  const message = document.getElementById("ccMessage")?.value.trim() || "";
+  const gdpr    = document.getElementById("ccGdpr")?.checked;
+  const btn     = document.getElementById("ccSubmitBtn");
+
+  if (!name || name.length < 2) { showContactStatus("Bitte gib deinen Namen ein.", "error"); return; }
+  if (!email || !email.includes("@") || !email.includes(".")) { showContactStatus("Bitte gib eine gültige E-Mail-Adresse ein.", "error"); return; }
+  if (!gdpr) { showContactStatus("Bitte stimme der Datenweitergabe zu.", "error"); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = `<span class="contact-spinner"></span><span>Wird gesendet…</span>`;
+
+  try {
+    const resp = await fetch(`/api/public/chat/${username}/contact`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, company, email, message }),
+    });
+    const data = await resp.json();
+
+    if (resp.ok && data.ok) {
+      btn.style.display = "none";
+      ["ccName","ccCompany","ccEmail","ccMessage"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = true;
+      });
+      showContactStatus("Deine Kontaktdaten wurden erfolgreich übermittelt! Du wirst bald eine Antwort erhalten.", "success");
+    } else {
+      showContactStatus(data.error || "Fehler beim Senden. Bitte versuche es erneut.", "error");
+      btn.disabled = false;
+      btn.innerHTML = `<span>Absenden</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+    }
+  } catch (e) {
+    showContactStatus("Verbindungsfehler. Bitte versuche es erneut.", "error");
+    btn.disabled = false;
+    btn.innerHTML = `<span>Absenden</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+  }
+}
+
+function showContactStatus(msg, type) {
+  const el = document.getElementById("ccStatus");
+  if (!el) return;
+  el.className = type === "success" ? "contact-success" : "contact-error";
+  el.innerHTML = type === "success"
+    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>${msg}</span>`
+    : msg;
+}
+
+function renderMarkdown(text) {
+  return text
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/•\s(.+)/g, "<li class='md-li'>$1</li>")
+    .replace(/(<li[^>]*>.*<\/li>)/gs, "<ul class='md-list'>$1</ul>")
+    .replace(/\n/g, "<br>");
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function scrollToBottom() {
+  const c = document.getElementById("canvas");
+  c.scrollTop = c.scrollHeight;
+}
+
+// ── Follow-up Suggestions ──────────────────────────────────────
+const FOLLOWUP_POOL = [
+  "Welche Programmiersprachen beherrschst du?",
+  "Wie viel Berufserfahrung hast du?",
+  "Arbeitest du lieber remote oder im Büro?",
+  "Welche Projekte haben dich am meisten geprägt?",
+  "Wann wärst du verfügbar für eine neue Stelle?",
+  "Was sind deine Gehaltsvorstellungen?",
+  "Hast du Erfahrung in agilen Teams?",
+  "Welche Technologien möchtest du noch lernen?",
+  "Wie sieht dein ideales Arbeitsumfeld aus?",
+  "Hast du Führungserfahrung?",
+  "In welchen Branchen hast du gearbeitet?",
+  "Welche deiner Fähigkeiten sind für uns besonders relevant?",
+  "Wie gehst du mit Deadlines um?",
+  "Arbeitest du gut im Team?",
+];
+
+let usedFollowUps = new Set();
+
+function appendFollowUps(lastMsg, entryEl) {
+  // Pool reset wenn fast alle verwendet
+  if (usedFollowUps.size >= FOLLOWUP_POOL.length - 2) usedFollowUps.clear();
+
+  const available = FOLLOWUP_POOL.filter(q =>
+    !usedFollowUps.has(q) && q.toLowerCase() !== lastMsg.toLowerCase()
+  );
+
+  // 2 zufällige auswählen
+  const picks = [];
+  while (picks.length < 2 && available.length > 0) {
+    const idx = Math.floor(Math.random() * available.length);
+    picks.push(available.splice(idx, 1)[0]);
+  }
+  picks.forEach(q => usedFollowUps.add(q));
+
+  const wrap = document.createElement("div");
+  wrap.className = "followups";
+  picks.forEach(q => {
+    const item = document.createElement("div");
+    item.className = "followup-item";
+    item.innerHTML = `<span class="followup-arrow">↳</span><span class="followup-text">${q}</span>`;
+    item.onclick = () => {
+      wrap.remove();
+      document.getElementById("input").value = q;
+      autoResize(document.getElementById("input"));
+      document.getElementById("sendBtn").classList.add("visible");
+      sendMessage();
+    };
+    wrap.appendChild(item);
+  });
+  entryEl.appendChild(wrap);
+  scrollToBottom();
+}
+
+function setSendDisabled(v) {
+  document.getElementById("sendBtn").disabled = v;
+}
+
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = "24px";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+  const btn = document.getElementById("sendBtn");
+  btn.classList.toggle("visible", el.value.trim().length > 0);
+}
+
+// ── Start ──────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Datenschutzerklärung — myreplai</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --purple:       #8b5cf6;
+  --purple-soft:  #a78bfa;
+  --text:         rgba(255,255,255,0.92);
+  --text-2:       rgba(255,255,255,0.52);
+  --text-3:       rgba(255,255,255,0.28);
+  --bg:           #07080f;
+  --border:       rgba(255,255,255,0.08);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+}
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 60px;
+  background: rgba(7,8,15,0.85);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Lora', sans-serif;
+  font-size: 18px; font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 6px;
+}
+.nav-back {
+  font-size: 13px; color: var(--text-3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-back:hover { color: var(--purple-soft); }
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 100px 24px 80px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--purple-soft);
+  background: rgba(139,92,246,0.1);
+  border: 1px solid rgba(139,92,246,0.2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 36px; font-weight: 700; letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.meta {
+  font-size: 13px; color: var(--text-3);
+  margin-bottom: 48px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+h2 {
+  font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--text);
+  margin-top: 40px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+h2::before {
+  content: '';
+  display: inline-block;
+  width: 3px; height: 18px;
+  background: var(--purple);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+p { font-size: 14.5px; color: rgba(255,255,255,0.65); margin-bottom: 12px; }
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 12px;
+}
+ul li {
+  font-size: 14.5px; color: rgba(255,255,255,0.65);
+  padding: 6px 0 6px 20px;
+  position: relative;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+ul li::before {
+  content: '→';
+  position: absolute; left: 0;
+  color: var(--purple-soft);
+  font-size: 12px;
+}
+
+.provider-table {
+  width: 100%; border-collapse: collapse;
+  margin: 16px 0 24px;
+  font-size: 13.5px;
+}
+.provider-table th {
+  text-align: left;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.provider-table td {
+  padding: 10px 12px;
+  color: rgba(255,255,255,0.6);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: top;
+}
+.provider-table tr:last-child td { border-bottom: none; }
+.provider-name { color: var(--text); font-weight: 600; }
+
+.highlight-box {
+  background: rgba(139,92,246,0.07);
+  border: 1px solid rgba(139,92,246,0.18);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.6);
+}
+.highlight-box strong { color: var(--text); }
+
+a { color: var(--purple-soft); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 48px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  margin-top: 60px;
+}
+.footer-links { display: flex; gap: 20px; }
+.footer-links a { font-size: 13px; color: var(--text-3); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--purple-soft); }
+.footer-copy { font-size: 12px; color: var(--text-3); }
+
+@media (max-width: 600px) {
+  nav { padding: 0 20px; }
+  .page { padding: 90px 20px 60px; }
+  h1 { font-size: 26px; }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">
+    myreplai
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+      <path d="M10 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M16 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+    </svg>
+  </a>
+  <a href="/" class="nav-back">← Zurück zur Startseite</a>
+</nav>
+
+<div class="page">
+
+  <div class="badge">Rechtliches</div>
+  <h1>Datenschutzerklärung</h1>
+  <div class="meta">Stand: April 2026 · myreplai</div>
+
+  <h2>1. Verantwortlicher</h2>
+  <p>
+    Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist:<br><br>
+    <strong>myreplai</strong><br>
+    [Dein Name]<br>
+    [Deine Adresse]<br>
+    [PLZ, Ort]<br>
+    E-Mail: [deine@email.de]
+  </p>
+
+  <h2>2. Welche Daten wir erheben</h2>
+  <p>Bei der Nutzung von myreplai werden folgende Daten verarbeitet:</p>
+  <ul>
+    <li><strong>Account-Daten:</strong> E-Mail-Adresse und Passwort (verschlüsselt) bei der Registrierung</li>
+    <li><strong>Hochgeladene Dokumente:</strong> Lebensläufe, Zeugnisse, Anschreiben und andere Dateien die du manuell hochlädst</li>
+    <li><strong>Chat-Verläufe:</strong> Nachrichten die Besucher deines Chatbots senden</li>
+    <li><strong>Nutzungsdaten:</strong> Zugriffszeitpunkte, Browser-Typ (Server-Logs)</li>
+    <li><strong>Zahlungsdaten:</strong> Werden ausschließlich von Paddle verarbeitet — wir erhalten keine Kreditkartendaten</li>
+  </ul>
+
+  <h2>3. Drittanbieter & Datenübermittlung</h2>
+  <p>
+    myreplai ist ein KI-gestützter Dienst. Für den Betrieb werden folgende externe Dienste verwendet,
+    an die personenbezogene Daten übermittelt werden können:
+  </p>
+
+  <table class="provider-table">
+    <tr>
+      <th>Anbieter</th>
+      <th>Zweck</th>
+      <th>Serverstandort</th>
+      <th>Datenschutz</th>
+    </tr>
+    <tr>
+      <td><span class="provider-name">Mistral AI</span></td>
+      <td>Textextraktion (OCR), Einbettung von Dokumenten, KI-Antworten des Chatbots</td>
+      <td>EU (Frankreich)</td>
+      <td><a href="https://mistral.ai/privacy" target="_blank">mistral.ai/privacy</a></td>
+    </tr>
+    <tr>
+      <td><span class="provider-name">Supabase</span></td>
+      <td>Authentifizierung, Datenbank (Dokumente, Chat-Daten), Dateispeicher</td>
+      <td>EU (Frankfurt)</td>
+      <td><a href="https://supabase.com/privacy" target="_blank">supabase.com/privacy</a></td>
+    </tr>
+    <tr>
+      <td><span class="provider-name">Paddle</span></td>
+      <td>Zahlungsabwicklung für Abonnements</td>
+      <td>UK / EU</td>
+      <td><a href="https://www.paddle.com/legal/privacy" target="_blank">paddle.com/legal/privacy</a></td>
+    </tr>
+    <tr>
+      <td><span class="provider-name">Google Fonts</span></td>
+      <td>Schriftarten (Lora)</td>
+      <td>USA</td>
+      <td><a href="https://policies.google.com/privacy" target="_blank">policies.google.com/privacy</a></td>
+    </tr>
+  </table>
+
+  <div class="highlight-box">
+    <strong>Wichtiger Hinweis zu hochgeladenen Dokumenten:</strong><br>
+    Wenn du Dokumente (z.B. Lebenslauf, Zeugnisse) hochlädst, werden diese zur Verarbeitung an
+    Mistral AI übermittelt. Mistral AI verwendet API-Anfragen nicht für das Training ihrer Modelle
+    und verarbeitet Daten ausschließlich auf Servern in der EU. Details: <a href="https://mistral.ai/privacy" target="_blank">mistral.ai/privacy</a>
+  </div>
+
+  <h2>4. Rechtsgrundlage der Verarbeitung</h2>
+  <ul>
+    <li><strong>Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO):</strong> Verarbeitung zur Erbringung des Dienstes</li>
+    <li><strong>Einwilligung (Art. 6 Abs. 1 lit. a DSGVO):</strong> Bei der Registrierung erklärst du dich mit diesen Bedingungen einverstanden</li>
+    <li><strong>Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO):</strong> Sicherheit und Stabilität des Dienstes</li>
+  </ul>
+
+  <h2>5. Speicherdauer</h2>
+  <ul>
+    <li>Account-Daten: Bis zur Kündigung des Accounts</li>
+    <li>Hochgeladene Dokumente: Bis zur manuellen Löschung durch dich oder Kündigung des Accounts</li>
+    <li>Chat-Verläufe: Bis zur Löschung durch dich oder Kündigung des Accounts</li>
+    <li>Zahlungsdaten bei Paddle: Gemäß gesetzlicher Aufbewahrungspflicht (7 Jahre)</li>
+  </ul>
+
+  <h2>6. Deine Rechte</h2>
+  <p>Nach der DSGVO hast du folgende Rechte:</p>
+  <ul>
+    <li><strong>Auskunft (Art. 15 DSGVO):</strong> Du kannst jederzeit Auskunft über deine gespeicherten Daten verlangen</li>
+    <li><strong>Berichtigung (Art. 16 DSGVO):</strong> Unrichtige Daten können korrigiert werden</li>
+    <li><strong>Löschung (Art. 17 DSGVO):</strong> Du kannst die Löschung deiner Daten verlangen</li>
+    <li><strong>Datenübertragbarkeit (Art. 20 DSGVO):</strong> Du kannst deine Daten in einem gängigen Format erhalten</li>
+    <li><strong>Widerspruch (Art. 21 DSGVO):</strong> Du kannst der Verarbeitung widersprechen</li>
+    <li><strong>Beschwerde:</strong> Du hast das Recht, eine Beschwerde bei einer Aufsichtsbehörde einzureichen</li>
+  </ul>
+  <p>Zur Ausübung deiner Rechte wende dich an: <a href="mailto:[deine@email.de]">[deine@email.de]</a></p>
+
+  <h2>7. Datensicherheit</h2>
+  <p>
+    Alle Daten werden verschlüsselt übertragen (TLS/HTTPS). Passwörter werden ausschließlich als
+    gehashte Werte gespeichert. Der Zugriff auf die Datenbank ist auf autorisierte Systeme beschränkt.
+  </p>
+
+  <h2>8. Cookies</h2>
+  <p>
+    myreplai verwendet ausschließlich technisch notwendige Cookies und lokalen Browser-Speicher
+    (localStorage) für die Authentifizierung und Sitzungsverwaltung. Es werden keine
+    Tracking- oder Marketing-Cookies eingesetzt.
+  </p>
+
+  <h2>9. Änderungen dieser Datenschutzerklärung</h2>
+  <p>
+    Wir behalten uns vor, diese Datenschutzerklärung bei Bedarf anzupassen. Die jeweils aktuelle
+    Version ist unter <a href="/datenschutz">/datenschutz</a> abrufbar. Bei wesentlichen Änderungen
+    werden registrierte Nutzer per E-Mail informiert.
+  </p>
+
+</div>
+
+<footer>
+  <a href="/" style="font-family:'Lora',sans-serif;font-weight:600;font-size:15px;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:5px;">
+    myreplai
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+      <path d="M10 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M16 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+    </svg>
+  </a>
+  <div class="footer-links">
+    <a href="/">Startseite</a>
+    <a href="/datenschutz">Datenschutz</a>
+    <a href="/impressum">Impressum</a>
+  </div>
+  <div class="footer-copy">© 2026 myreplai</div>
+</footer>
+
+</body>
+</html>

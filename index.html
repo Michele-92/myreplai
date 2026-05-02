@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>myreplai — Dein persönlicher KI-Assistent</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  background: #07080f;
+  color: rgba(255,255,255,0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ── Background Orbs (gleiche wie vorher) ── */
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  animation: orbFloat var(--dur,14s) ease-in-out infinite alternate;
+}
+@keyframes orbFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  33%  { transform: translate(var(--x1,40px),var(--y1,-30px)) scale(1.1); }
+  66%  { transform: translate(var(--x2,-20px),var(--y2,20px)) scale(0.94); }
+  100% { transform: translate(var(--x3,30px),var(--y3,-10px)) scale(1.06); }
+}
+
+/* ── Layout ── */
+.page {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1100px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 40px 32px;
+}
+
+.page-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+  width: 100%;
+  flex: 1;
+}
+
+/* ── Left: Hero ── */
+.hero {
+  flex: 1;
+  max-width: 480px;
+  animation: fadeLeft 0.7s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes fadeLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+.logo-name {
+  font-family: 'Lora', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(255,255,255,0.95);
+  display: flex; align-items: center; gap: 6px;
+}
+.logo-name svg { opacity: 0.85; }
+
+.hero h1 {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  color: #fff;
+  margin-bottom: 18px;
+}
+.hero h1 .accent {
+  background: linear-gradient(135deg, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.42);
+  margin-bottom: 36px;
+  max-width: 400px;
+  letter-spacing: -0.01em;
+}
+
+/* ── Feature List ── */
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: fadeLeft 0.7s cubic-bezier(0.22,1,0.36,1) both;
+}
+.feature:nth-child(1) { animation-delay: 0.1s; }
+.feature:nth-child(2) { animation-delay: 0.18s; }
+.feature:nth-child(3) { animation-delay: 0.26s; }
+.feature:nth-child(4) { animation-delay: 0.34s; }
+
+.feature-icon {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  /* Liquid Glass Micro-Card */
+  background: rgba(255,255,255,0.055);
+  border: 1px solid rgba(255,255,255,0.11);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.08);
+}
+.feature-text { flex: 1; }
+.feature-title { font-size: 13.5px; font-weight: 650; color: rgba(255,255,255,0.85); letter-spacing:-0.01em; }
+.feature-desc  { font-size: 12px; color: rgba(255,255,255,0.32); margin-top: 2px; line-height: 1.5; }
+
+/* ── Right: Auth Card ── */
+.auth-card {
+  width: 380px;
+  flex-shrink: 0;
+  /* Liquid Glass */
+  background: rgba(255,255,255,0.055);
+  border: 1px solid rgba(255,255,255,0.13);
+  box-shadow:
+    0 24px 80px rgba(0,0,0,0.55),
+    0 2px 0 rgba(255,255,255,0.06) inset,
+    0 -1px 0 rgba(0,0,0,0.4) inset;
+  backdrop-filter: blur(48px) saturate(200%);
+  -webkit-backdrop-filter: blur(48px) saturate(200%);
+  border-radius: 24px;
+  padding: 32px;
+  animation: fadeRight 0.7s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes fadeRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Tab Switcher ── */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+.tab {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.35);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.22s cubic-bezier(0.22,1,0.36,1);
+  letter-spacing: -0.01em;
+}
+.tab.active {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.9);
+  box-shadow:
+    0 2px 12px rgba(0,0,0,0.3),
+    inset 0 0 0 0.5px rgba(255,255,255,0.12);
+}
+
+/* ── Form ── */
+.form-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.form-subtitle {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.32);
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+
+.field {
+  margin-bottom: 12px;
+}
+.field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.field input {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: rgba(255,255,255,0.9);
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  letter-spacing: -0.01em;
+}
+.field input::placeholder { color: rgba(255,255,255,0.18); }
+.field input:focus {
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(167,139,250,0.5);
+  box-shadow: 0 0 0 3px rgba(167,139,250,0.1);
+}
+.field input.error {
+  border-color: rgba(248,113,113,0.5);
+  box-shadow: 0 0 0 3px rgba(248,113,113,0.08);
+}
+
+.field-hint {
+  font-size: 11px;
+  color: rgba(255,255,255,0.25);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+/* ── Submit Button ── */
+.submit-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  /* Liquid Glass mit Farbakzent */
+  background: linear-gradient(135deg, rgba(109,40,217,0.85), rgba(29,78,216,0.85));
+  border: 1px solid rgba(167,139,250,0.3);
+  box-shadow:
+    0 4px 20px rgba(109,40,217,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  transition: all 0.2s cubic-bezier(0.22,1,0.36,1);
+  position: relative;
+  overflow: hidden;
+}
+.submit-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.submit-btn:hover:not(:disabled)::before { opacity: 1; }
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(109,40,217,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.submit-btn:active:not(:disabled) { transform: translateY(0) scale(0.99); }
+.submit-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Status Message ── */
+.status-msg {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  display: none;
+  animation: fadeIn 0.25s ease;
+}
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+.status-msg.error {
+  display: block;
+  background: rgba(248,113,113,0.1);
+  border: 1px solid rgba(248,113,113,0.2);
+  color: rgba(248,113,113,0.9);
+}
+.status-msg.success {
+  display: block;
+  background: rgba(52,211,153,0.1);
+  border: 1px solid rgba(52,211,153,0.2);
+  color: rgba(52,211,153,0.9);
+}
+.status-msg.info {
+  display: block;
+  background: rgba(167,139,250,0.1);
+  border: 1px solid rgba(167,139,250,0.2);
+  color: rgba(167,139,250,0.9);
+}
+
+/* ── Divider ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: rgba(255,255,255,0.15);
+  font-size: 11px;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+}
+
+/* ── Spinner ── */
+.spinner {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.15);
+  letter-spacing: 0.02em;
+}
+
+/* ── Top Logo Bar ── */
+.top-logo {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 40px;
+}
+.top-logo-name {
+  font-family: 'Lora', serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(255,255,255,0.95);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top-logo-name svg { opacity: 0.85; }
+
+/* ── Responsive ── */
+@media (max-width: 800px) {
+  .page-content { flex-direction: column; gap: 40px; align-items: stretch; }
+  .hero { max-width: 100%; }
+  .auth-card { width: 100%; }
+  .page { padding: 32px 20px; }
+  body { overflow-y: auto; align-items: flex-start; }
+  .top-logo { padding-bottom: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background Orbs — gleiche wie original -->
+<div class="bg">
+  <div class="orb" style="width:700px;height:700px;background:radial-gradient(circle,#5b2bcc,transparent 70%);top:-20%;left:-12%;opacity:0.55;--dur:16s;--x1:60px;--y1:40px;--x2:-30px;--y2:80px;--x3:40px;--y3:-20px;"></div>
+  <div class="orb" style="width:600px;height:600px;background:radial-gradient(circle,#0b62e8,transparent 70%);top:30%;right:-10%;opacity:0.45;--dur:20s;--x1:-70px;--y1:-50px;--x2:20px;--y2:-80px;--x3:-40px;--y3:30px;"></div>
+  <div class="orb" style="width:500px;height:500px;background:radial-gradient(circle,#0d8c7a,transparent 70%);bottom:-12%;left:28%;opacity:0.38;--dur:14s;--x1:50px;--y1:-60px;--x2:-60px;--y2:-30px;--x3:20px;--y3:-50px;"></div>
+  <div class="orb" style="width:340px;height:340px;background:radial-gradient(circle,#c4256e,transparent 70%);top:8%;right:20%;opacity:0.24;--dur:18s;--x1:-40px;--y1:60px;--x2:50px;--y2:30px;--x3:-20px;--y3:60px;"></div>
+  <div class="orb" style="width:380px;height:380px;background:radial-gradient(circle,#3a3aff,transparent 70%);bottom:6%;right:4%;opacity:0.26;--dur:22s;--x1:-50px;--y1:-40px;--x2:30px;--y2:-60px;--x3:-30px;--y3:20px;"></div>
+</div>
+
+<div class="page">
+
+  <!-- ── Logo oben mittig ── -->
+  <div class="top-logo">
+    <div class="top-logo-name">
+      myreplai
+      <svg width="26" height="26" viewBox="0 0 20 20" fill="none">
+        <path d="M10 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+        <path d="M16 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+  <!-- ── Links: Hero ── -->
+  <div class="hero">
+    <div class="logo" style="display:none;"></div>
+
+    <h1>Dein Lebenslauf.<br><span class="accent">Als KI-Assistent.</span></h1>
+
+    <p>Erstelle deinen persönlichen Chatbot der Recruiter über dich informiert — rund um die Uhr, ohne dass du dabei sein musst.</p>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-text">
+          <div class="feature-title">Eigener Link für LinkedIn</div>
+          <div class="feature-desc">Teile cvbot.app/chat/dein-name direkt in deinem Profil</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-text">
+          <div class="feature-title">KI lernt aus deinen Antworten</div>
+          <div class="feature-desc">Unbeantwortete Fragen beantwortest du einmal — der Bot merkt es sich</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📄</div>
+        <div class="feature-text">
+          <div class="feature-title">CV & Zertifikate hochladen</div>
+          <div class="feature-desc">PDF und DOCX werden automatisch analysiert und vektorisiert</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📊</div>
+        <div class="feature-text">
+          <div class="feature-title">Dashboard mit Analysen</div>
+          <div class="feature-desc">Sieh wer mit deinem Chatbot gesprochen hat und was gefragt wurde</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Rechts: Auth Card ── -->
+  <div class="auth-card">
+
+    <!-- Tab Switcher -->
+    <div class="tab-bar">
+      <button class="tab active" id="tabLogin"    onclick="switchTab('login')">Einloggen</button>
+      <button class="tab"        id="tabRegister" onclick="switchTab('register')">Registrieren</button>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <div id="formLogin">
+      <div class="form-title">Willkommen zurück</div>
+      <div class="form-subtitle">Melde dich an um dein Dashboard zu öffnen</div>
+
+      <div class="field">
+        <label>E-MAIL</label>
+        <input type="email" id="loginEmail" placeholder="max@email.de" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>PASSWORT</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter') submitLogin()"/>
+      </div>
+
+      <button class="submit-btn" id="loginBtn" onclick="submitLogin()">
+        Einloggen
+      </button>
+
+      <div class="status-msg" id="loginStatus"></div>
+
+      <!-- 2FA Code Eingabe (erscheint nach Passwort-Login wenn 2FA aktiv) -->
+      <div id="mfaBox" style="display:none;margin-top:16px;">
+        <div style="text-align:center;margin-bottom:14px;">
+          <div style="font-size:28px;margin-bottom:6px;">🔐</div>
+          <div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.9);">Zwei-Faktor-Authentifizierung</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.35);margin-top:4px;">Öffne deine Authenticator App und gib den 6-stelligen Code ein</div>
+        </div>
+        <div class="field">
+          <input type="text" id="mfaCode" maxlength="6" inputmode="numeric" pattern="[0-9]*"
+            placeholder="000000"
+            style="text-align:center;font-size:22px;font-weight:700;letter-spacing:0.2em;"
+            oninput="this.value=this.value.replace(/\D/g,''); if(this.value.length===6) submitMfa()"
+          />
+        </div>
+        <button class="submit-btn" id="mfaBtn" onclick="submitMfa()">Code bestätigen</button>
+        <div class="status-msg" id="mfaStatus"></div>
+      </div>
+
+      <div style="text-align:center;margin-top:14px;">
+        <a href="/reset-password" style="font-size:12px;color:rgba(255,255,255,0.28);text-decoration:none;transition:color 0.2s;"
+           onmouseover="this.style.color='rgba(167,139,250,0.8)'"
+           onmouseout="this.style.color='rgba(255,255,255,0.28)'">
+          Passwort vergessen?
+        </a>
+      </div>
+    </div>
+
+    <!-- ── REGISTER FORM ── -->
+    <div id="formRegister" style="display:none">
+      <div class="form-title">Jetzt starten</div>
+      <div class="form-subtitle">Erstelle deinen Account und teile deinen Chatbot-Link</div>
+
+      <div class="field">
+        <label>DEIN NAME</label>
+        <input type="text" id="regName" placeholder="Max Mustermann" autocomplete="name"/>
+      </div>
+      <div class="field">
+        <label>USERNAME (öffentlicher Link)</label>
+        <input type="text" id="regUsername" placeholder="max-mustermann"
+               oninput="formatUsername(this)" autocomplete="username"/>
+        <div class="field-hint" id="usernamePreview">Dein Link: cvbot.app/chat/max-mustermann</div>
+      </div>
+      <div class="field">
+        <label>E-MAIL</label>
+        <input type="email" id="regEmail" placeholder="max@email.de" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>PASSWORT</label>
+        <input type="password" id="regPassword" placeholder="Min. 6 Zeichen" autocomplete="new-password"
+               onkeydown="if(event.key==='Enter') submitRegister()"/>
+      </div>
+
+      <button class="submit-btn" id="registerBtn" onclick="submitRegister()">
+        Account erstellen
+      </button>
+
+      <div class="status-msg" id="registerStatus"></div>
+    </div>
+
+    <div class="footer">
+      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;text-align:left">
+        <input type="checkbox" id="consentCheck" style="margin-top:2px;accent-color:#8b5cf6;flex-shrink:0"/>
+        <span>
+          Ich stimme den
+          <a href="/datenschutz" target="_blank" style="color:#a78bfa;text-decoration:none">Datenschutzbestimmungen</a>
+          zu. Meine Dokumente werden zur Verarbeitung an KI-Dienste (Mistral AI) übermittelt.
+        </span>
+      </label>
+    </div>
+
+  </div>
+  </div><!-- /.page-content -->
+</div><!-- /.page -->
+
+<script>
+// ── Redirect wenn bereits eingeloggt ───────────────────────────────
+if (localStorage.getItem("access_token")) {
+  window.location.href = "/dashboard";
+}
+
+// ── Tab Switcher ───────────────────────────────────────────────────
+function switchTab(tab) {
+  const isLogin = tab === "login";
+
+  document.getElementById("tabLogin").classList.toggle("active", isLogin);
+  document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+  document.getElementById("formLogin").style.display    = isLogin ? "block" : "none";
+  document.getElementById("formRegister").style.display = isLogin ? "none"  : "block";
+
+  // Status zurücksetzen
+  setStatus("loginStatus",    "", "");
+  setStatus("registerStatus", "", "");
+}
+
+// ── Username formatieren ───────────────────────────────────────────
+function formatUsername(input) {
+  // Nur Kleinbuchstaben, Zahlen, Bindestriche
+  input.value = input.value
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9\-]/g, "")
+    .replace(/--+/g, "-");
+
+  const val     = input.value || "dein-name";
+  const preview = document.getElementById("usernamePreview");
+  preview.textContent = `Dein Link: ${location.host}/chat/${val}`;
+}
+
+// ── Status Helper ──────────────────────────────────────────────────
+function setStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.className  = `status-msg ${type}`;
+  el.textContent = msg;
+  el.style.display = msg ? "block" : "none";
+}
+
+function setLoading(btnId, loading, text) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? `<span class="spinner"></span>${text}`
+    : text;
+}
+
+// ── Login ──────────────────────────────────────────────────────────
+async function submitLogin() {
+  const email    = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    setStatus("loginStatus", "Bitte alle Felder ausfüllen", "error");
+    return;
+  }
+
+  setLoading("loginBtn", true, "Einloggen…");
+  setStatus("loginStatus", "", "");
+
+  try {
+    const resp = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await resp.json();
+
+    if (resp.ok) {
+      // Tokens & Infos im localStorage speichern
+      localStorage.setItem("access_token",   data.access_token);
+      localStorage.setItem("refresh_token",  data.refresh_token);
+      localStorage.setItem("access_token",   data.access_token);
+      localStorage.setItem("refresh_token",  data.refresh_token);
+      localStorage.setItem("qa_document_id", data.qa_document_id || "");
+      localStorage.setItem("user_id",        data.user?.id || "");
+
+      // 2FA prüfen
+      const mfaRequired = await checkMfa(data.access_token, data.refresh_token);
+      if (!mfaRequired) {
+        setStatus("loginStatus", "Login erfolgreich — weiterleiten…", "success");
+        setTimeout(() => { window.location.href = "/dashboard"; }, 600);
+      }
+    } else {
+      setStatus("loginStatus", data.error || "E-Mail oder Passwort falsch", "error");
+      setLoading("loginBtn", false, "Einloggen");
+    }
+
+  } catch (e) {
+    setStatus("loginStatus", "Verbindungsfehler — bitte erneut versuchen", "error");
+    setLoading("loginBtn", false, "Einloggen");
+  }
+}
+
+// ── 2FA ────────────────────────────────────────────────────────────
+const SUPABASE_URL      = "https://qkivdlrfhtyfsgdcqitp.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFraXZkbHJmaHR5ZnNnZGNxaXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTI0MDYsImV4cCI6MjA5MTQ4ODQwNn0.cuQoALqz8XLmQ1uL087x_XfihANSt9jONnqlBhBfTrE";
+let _sb = null;
+let _mfaFactorId = null;
+let _mfaChallengeId = null;
+
+function getSb() {
+  if (!_sb) _sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return _sb;
+}
+
+async function checkMfa(accessToken, refreshToken) {
+  try {
+    const sb = getSb();
+    await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+    const { data: { totp } } = await sb.auth.mfa.listFactors();
+    const verified = (totp || []).filter(f => f.status === "verified");
+    if (!verified.length) return false; // kein 2FA → direkt weiter
+
+    _mfaFactorId = verified[0].id;
+    const { data: challenge } = await sb.auth.mfa.challenge({ factorId: _mfaFactorId });
+    _mfaChallengeId = challenge.id;
+
+    // Login-Formular ausblenden, MFA-Box einblenden
+    document.getElementById("formLogin").querySelectorAll(".field, .submit-btn, #loginStatus").forEach(el => el.style.display = "none");
+    const mfaBox = document.getElementById("mfaBox");
+    mfaBox.style.display = "block";
+    // MFA-eigene Felder wieder sichtbar machen (wurden oben mit ausgeblendet)
+    mfaBox.querySelectorAll(".field, .submit-btn").forEach(el => el.style.display = "");
+    document.getElementById("mfaCode").focus();
+    setLoading("loginBtn", false, "Einloggen");
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function submitMfa() {
+  const code = document.getElementById("mfaCode").value.trim();
+  if (code.length !== 6) {
+    setStatus("mfaStatus", "Bitte einen 6-stelligen Code eingeben", "error");
+    return;
+  }
+  setLoading("mfaBtn", true, "Wird geprüft…");
+  setStatus("mfaStatus", "", "");
+  try {
+    const sb = getSb();
+    const { error } = await sb.auth.mfa.verify({
+      factorId:    _mfaFactorId,
+      challengeId: _mfaChallengeId,
+      code,
+    });
+    if (error) {
+      setStatus("mfaStatus", "Falscher Code — bitte erneut versuchen", "error");
+      setLoading("mfaBtn", false, "Code bestätigen");
+      document.getElementById("mfaCode").value = "";
+      document.getElementById("mfaCode").focus();
+    } else {
+      setStatus("mfaStatus", "✓ Verifiziert — weiterleiten…", "success");
+      setTimeout(() => { window.location.href = "/dashboard"; }, 600);
+    }
+  } catch (e) {
+    setStatus("mfaStatus", "Verbindungsfehler", "error");
+    setLoading("mfaBtn", false, "Code bestätigen");
+  }
+}
+
+// ── Register ───────────────────────────────────────────────────────
+async function submitRegister() {
+  const full_name = document.getElementById("regName").value.trim();
+  const username  = document.getElementById("regUsername").value.trim();
+  const email     = document.getElementById("regEmail").value.trim();
+  const password  = document.getElementById("regPassword").value;
+
+  // Validierung
+  if (!document.getElementById("consentCheck").checked) {
+    setStatus("registerStatus", "Bitte stimme den Datenschutzbestimmungen zu", "error");
+    return;
+  }
+  if (!full_name || !username || !email || !password) {
+    setStatus("registerStatus", "Bitte alle Felder ausfüllen", "error");
+    return;
+  }
+  if (username.length < 3) {
+    setStatus("registerStatus", "Username muss mindestens 3 Zeichen haben", "error");
+    return;
+  }
+  if (!email.includes("@")) {
+    setStatus("registerStatus", "Bitte eine gültige E-Mail eingeben", "error");
+    return;
+  }
+  if (password.length < 6) {
+    setStatus("registerStatus", "Passwort muss mindestens 6 Zeichen haben", "error");
+    return;
+  }
+
+  setLoading("registerBtn", true, "Account wird erstellt…");
+  setStatus("registerStatus", "", "");
+
+  try {
+    const resp = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ full_name, username, email, password }),
+    });
+
+    const data = await resp.json();
+
+    if (resp.ok) {
+      // Falls sofort eingeloggt (kein E-Mail-Bestätigung nötig)
+      if (data.access_token) {
+        localStorage.setItem("access_token",  data.access_token);
+        localStorage.setItem("refresh_token", data.refresh_token);
+
+        // qa_document_id beim Login nochmal holen
+        const loginResp = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        if (loginResp.ok) {
+          const loginData = await loginResp.json();
+          localStorage.setItem("access_token",   loginData.access_token);
+          localStorage.setItem("refresh_token",  loginData.refresh_token);
+          localStorage.setItem("qa_document_id", loginData.qa_document_id || "");
+          localStorage.setItem("user_id",        loginData.user?.id || "");
+        }
+
+        setStatus("registerStatus", "Account erstellt! Weiterleiten…", "success");
+        setTimeout(() => { window.location.href = "/dashboard"; }, 700);
+      } else {
+        // E-Mail-Bestätigung erforderlich
+        setStatus("registerStatus",
+          "✓ Account erstellt! Bitte bestätige deine E-Mail-Adresse und logge dich dann ein.",
+          "success"
+        );
+        setLoading("registerBtn", false, "Account erstellen");
+
+        // Nach 2 Sekunden zum Login Tab wechseln
+        setTimeout(() => switchTab("login"), 2500);
+      }
+    } else {
+      setStatus("registerStatus", data.error || "Registrierung fehlgeschlagen", "error");
+      setLoading("registerBtn", false, "Account erstellen");
+    }
+
+  } catch (e) {
+    setStatus("registerStatus", "Verbindungsfehler — bitte erneut versuchen", "error");
+    setLoading("registerBtn", false, "Account erstellen");
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</body>
+</html>

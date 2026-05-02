@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>myreplai — Dein KI-Assistent für Recruiter</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Lass einen KI-Chatbot für dich antworten — 24/7. Recruiter stellen Fragen, dein Chatbot antwortet mit deinen echten CV-Daten."/>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --purple:       #8b5cf6;
+  --purple-soft:  #a78bfa;
+  --purple-light: rgba(139,92,246,0.1);
+  --purple-border:rgba(139,92,246,0.18);
+  --text:         rgba(255,255,255,0.92);
+  --text-2:       rgba(255,255,255,0.52);
+  --text-3:       rgba(255,255,255,0.28);
+  --bg:           #07080f;
+  --bg-2:         rgba(255,255,255,0.04);
+  --bg-3:         rgba(139,92,246,0.07);
+  --border:       rgba(255,255,255,0.08);
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md:    0 4px 20px rgba(0,0,0,0.4);
+  --shadow-lg:    0 12px 40px rgba(0,0,0,0.5);
+  --shadow-xl:    0 24px 64px rgba(0,0,0,0.6);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── Scroll Reveal ────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1);
+}
+.reveal.visible { opacity: 1; transform: none; }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ── Nav ──────────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 60px;
+  background: rgba(7,8,15,0.8);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  transition: box-shadow 0.3s;
+}
+nav.scrolled { box-shadow: 0 2px 24px rgba(0,0,0,0.4); }
+
+.nav-logo {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Lora', sans-serif;
+  font-size: 17px; font-weight: 600; letter-spacing: -.01em;
+  text-decoration: none; color: var(--text);
+}
+.nav-logo svg { opacity: 0.85; }
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-link {
+  padding: 7px 16px; border-radius: 9px;
+  font-size: 13.5px; font-weight: 500; cursor: pointer;
+  text-decoration: none; transition: all .18s;
+  border: 1px solid transparent; font-family: inherit; color: var(--text-2);
+}
+.nav-link:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+.nav-link-primary {
+  background: linear-gradient(135deg,rgba(109,40,217,.9),rgba(29,78,216,.9));
+  color: #fff !important; border-color: rgba(167,139,250,.25); font-weight: 600;
+  box-shadow: 0 2px 12px rgba(109,40,217,0.35);
+}
+.nav-link-primary:hover { filter: brightness(1.1); box-shadow: 0 4px 18px rgba(109,40,217,0.5); transform: translateY(-1px); }
+
+/* ── Hero ─────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  padding: 120px 24px 80px;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; position: relative; overflow: hidden;
+  background: #07080f;
+}
+
+/* Animated gradient orbs on white */
+.hero-orb {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  filter: blur(80px); opacity: 0.5;
+  animation: heroOrb var(--dur,20s) ease-in-out infinite alternate;
+}
+@keyframes heroOrb {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(var(--x,20px), var(--y,-15px)) scale(1.05); }
+  100% { transform: translate(calc(var(--x)*-0.5), calc(var(--y)*0.6)) scale(0.97); }
+}
+
+.hero-label {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px 6px 8px; border-radius: 99px;
+  background: var(--purple-light); border: 1px solid var(--purple-border);
+  font-size: 12.5px; font-weight: 600; color: var(--purple);
+  margin-bottom: 28px; letter-spacing: .01em;
+  animation: heroFade .6s cubic-bezier(.22,1,.36,1) both;
+}
+.hero-label .pill {
+  background: var(--purple); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 99px; letter-spacing: .04em;
+}
+@keyframes heroFade {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.hero h1 {
+  font-size: clamp(40px, 6.5vw, 76px);
+  font-weight: 800; letter-spacing: -.045em; line-height: 1.05;
+  color: var(--text); margin-bottom: 22px;
+  animation: heroSlide .7s .1s cubic-bezier(.22,1,.36,1) both;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+@keyframes heroSlide {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.hero-sub {
+  font-size: clamp(15px,2vw,19px); color: var(--text-2);
+  max-width: 560px; margin: 0 auto 36px; line-height: 1.65;
+  animation: heroSlide .7s .18s cubic-bezier(.22,1,.36,1) both;
+}
+
+.hero-btns {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  animation: heroSlide .7s .26s cubic-bezier(.22,1,.36,1) both;
+}
+.btn-primary {
+  padding: 13px 26px; border-radius: 12px; font-size: 15px; font-weight: 650;
+  font-family: inherit; cursor: pointer; text-decoration: none;
+  color: #fff; background: var(--purple); border: none;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,.15);
+  transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { background: #6d28d9; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,.45); }
+.hero-trust {
+  display: flex; align-items: center; gap: 10px; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 28px;
+  animation: heroSlide .7s .32s cubic-bezier(.22,1,.36,1) both;
+}
+.hero-trust-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 13px; color: var(--text-2);
+}
+.hero-trust-dot { color: var(--text-3); font-size: 16px; }
+
+.btn-ghost {
+  padding: 13px 22px; border-radius: 12px; font-size: 15px; font-weight: 600;
+  font-family: inherit; cursor: pointer; text-decoration: none;
+  color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15); transition: all .2s;
+}
+.btn-ghost:hover { border-color: rgba(139,92,246,.4); color: #fff; background: rgba(255,255,255,0.11); transform: translateY(-1px); }
+
+/* Social Proof */
+.hero-proof {
+  margin-top: 36px; display: flex; align-items: center; gap: 10px; justify-content: center;
+  animation: heroSlide .7s .34s cubic-bezier(.22,1,.36,1) both;
+}
+.proof-avatars { display: flex; }
+.proof-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid #fff; margin-left: -8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+}
+.proof-avatar:first-child { margin-left: 0; }
+.proof-text { font-size: 12.5px; color: var(--text-3); }
+.proof-text strong { color: var(--text-2); }
+
+/* ── Chat Mock ────────────────────────────────────────────── */
+.hero-mock {
+  margin-top: 56px; width: 100%; max-width: 600px;
+  animation: heroSlide .8s .42s cubic-bezier(.22,1,.36,1) both;
+  position: relative; z-index: 2;
+}
+.mock-window {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 18px; overflow: hidden;
+  box-shadow: var(--shadow-xl);
+  backdrop-filter: blur(20px);
+}
+.mock-bar {
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  padding: 11px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.mock-dots { display: flex; gap: 5px; }
+.mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+.mock-bar-title {
+  flex: 1; text-align: center;
+  font-size: 12px; color: var(--text-3); font-weight: 500;
+}
+.mock-bar-badge {
+  background: rgba(52,211,153,0.1); color: #34d399;
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  border: 1px solid rgba(52,211,153,0.2);
+}
+.mock-body { padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; }
+.mock-msg { display: flex; gap: 9px; align-items: flex-end; max-width: 86%; }
+.mock-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.mock-av {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+  border: 1.5px solid var(--border);
+}
+.mock-bubble {
+  padding: 10px 14px; border-radius: 14px;
+  font-size: 13px; line-height: 1.55;
+}
+.mock-msg.bot .mock-bubble {
+  background: rgba(255,255,255,0.06); color: var(--text);
+  border: 1px solid rgba(255,255,255,0.08); border-bottom-left-radius: 4px;
+}
+.mock-msg.user .mock-bubble {
+  background: linear-gradient(135deg,rgba(109,40,217,.8),rgba(29,78,216,.8)); color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.mock-typing {
+  display: flex; gap: 4px; padding: 10px 14px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px; border-bottom-left-radius: 4px; width: fit-content;
+}
+.mock-typing span {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--text-3);
+  animation: blink 1.4s infinite;
+}
+.mock-typing span:nth-child(2) { animation-delay: .2s; }
+.mock-typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%,80%,100%{opacity:.25;} 40%{opacity:1;} }
+
+/* ── Stats ────────────────────────────────────────────────── */
+.stats-section {
+  background: rgba(255,255,255,0.02);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.stats-inner {
+  max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4,1fr);
+}
+.stat-item {
+  padding: 40px 24px; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-size: 38px; font-weight: 800; letter-spacing: -.04em;
+  color: var(--purple); margin-bottom: 6px; line-height: 1;
+}
+.stat-icon-wrap {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--purple-light); border: 1px solid var(--purple-border);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
+}
+.stat-label { font-size: 13px; color: var(--text-3); font-weight: 500; }
+
+/* ── Section Common ───────────────────────────────────────── */
+.section-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; letter-spacing: .07em;
+  color: var(--purple); text-transform: uppercase; margin-bottom: 14px;
+}
+.section-header {
+  text-align: center; padding: 88px 24px 56px;
+}
+.section-header h2 {
+  font-size: clamp(28px,4vw,46px); font-weight: 800; letter-spacing: -.04em;
+  line-height: 1.1; color: var(--text); margin-bottom: 16px;
+}
+.section-header p { font-size: 16px; color: var(--text-2); max-width: 520px; margin: 0 auto; line-height: 1.65; }
+
+/* ── Features ─────────────────────────────────────────────── */
+.features-section { padding: 0 24px 88px; }
+.features-grid {
+  max-width: 1040px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 14px;
+}
+.feature-card {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px; padding: 28px;
+  transition: transform .22s, box-shadow .22s, border-color .22s;
+  cursor: default;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 50px rgba(0,0,0,.4);
+  border-color: rgba(139,92,246,0.25);
+}
+.feat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--purple-light); border: 1.5px solid var(--purple-border);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 18px;
+}
+.feat-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.feat-desc  { font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+
+/* ── How it works ─────────────────────────────────────────── */
+.how-section { background: rgba(255,255,255,0.02); padding: 88px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.how-inner { max-width: 800px; margin: 0 auto; }
+.how-grid { display: flex; flex-direction: column; gap: 0; }
+.how-step {
+  display: grid; grid-template-columns: 52px 1fr; gap: 20px;
+  align-items: flex-start; padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+}
+.how-step:last-child { border-bottom: none; }
+.how-step-num {
+  width: 44px; height: 44px; border-radius: 13px;
+  background: var(--purple-light); border: 1.5px solid var(--purple-border);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.how-step h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 7px; }
+.how-step p  { font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+
+/* ── Pricing ──────────────────────────────────────────────── */
+.pricing-section { padding: 0 24px 88px; }
+.plans-grid {
+  max-width: 760px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 14px;
+  align-items: stretch;
+}
+.plan-card {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 20px; padding: 28px; position: relative;
+  transition: transform .22s, box-shadow .22s;
+  display: flex; flex-direction: column;
+}
+.plan-card:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.plan-card.free  { border-color: rgba(255,255,255,0.08); opacity: .85; }
+.plan-card.basic { border-color: rgba(255,255,255,0.12); }
+.plan-card.pro {
+  background: rgba(109,40,217,0.1);
+  border-color: rgba(139,92,246,0.35);
+  box-shadow: 0 0 0 1px rgba(139,92,246,.08), 0 20px 50px rgba(109,40,217,.2);
+}
+/* Per-card toggle (landing) */
+.lp-plan-toggle {
+  display: inline-flex; align-items: center;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 3px; margin-bottom: 14px;
+  align-self: flex-start;
+}
+.lp-plan-toggle button {
+  padding: 5px 13px; border-radius: 7px; border: none;
+  font-size: 12px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all .2s;
+  background: transparent; color: rgba(255,255,255,0.4);
+  display: flex; align-items: center; gap: 4px;
+}
+.lp-plan-toggle button.active {
+  background: rgba(109,40,217,0.85); color: #fff;
+  box-shadow: 0 2px 10px rgba(109,40,217,.4);
+}
+.lp-plan-toggle .save-chip {
+  font-size: 9px; font-weight: 700; padding: 1px 5px;
+  border-radius: 99px; background: rgba(52,211,153,0.15);
+  color: #34d399; border: 1px solid rgba(52,211,153,0.2);
+}
+.popular-tag {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--purple); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 99px;
+  white-space: nowrap; letter-spacing: .03em;
+  box-shadow: 0 4px 12px rgba(124,58,237,.4);
+}
+.plan-tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+.trial-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600;
+  color: #34d399;
+  background: rgba(52,211,153,0.1);
+  border: 1px solid rgba(52,211,153,0.2);
+  border-radius: 20px;
+  padding: 3px 10px;
+  margin-bottom: 14px;
+}
+.plan-card.pro    .plan-tag { color: rgba(167,139,250,.8); }
+.plan-card.yearly .plan-tag { color: rgba(96,165,250,.8); }
+.plan-price-row { display: flex; align-items: baseline; gap: 3px; margin-bottom: 4px; }
+.plan-eur   { font-size: 18px; font-weight: 600; color: var(--text-3); }
+.plan-price { font-size: 44px; font-weight: 800; letter-spacing: -.04em; color: var(--text); }
+.plan-per   { font-size: 13px; color: var(--text-3); }
+.plan-billed { font-size: 12px; color: var(--text-3); margin-bottom: 18px; }
+.plan-billed .save { color: #34d399; font-weight: 600; }
+.plan-desc-short { font-size: 13px; color: var(--text-2); margin-bottom: 20px; line-height: 1.5; }
+.plan-feats { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 24px; }
+.plan-feats li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.plan-feats li.no { color: var(--text-3); }
+.feat-yes { color: #34d399; flex-shrink: 0; margin-top: 1px; }
+.feat-no  { color: rgba(255,255,255,0.18); flex-shrink: 0; margin-top: 1px; }
+.plan-divider { height: 1px; background: var(--border); margin: 14px 0; }
+.plan-btn {
+  width: 100%; padding: 12px; border-radius: 11px;
+  font-size: 14px; font-weight: 650; font-family: inherit; cursor: pointer;
+  transition: all .2s; text-decoration: none; display: block; text-align: center;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.06); color: var(--text-2);
+  margin-top: auto;
+}
+.plan-btn:hover { border-color: rgba(139,92,246,.3); color: var(--text); background: rgba(255,255,255,0.09); }
+.plan-btn.primary {
+  background: linear-gradient(135deg,rgba(109,40,217,.9),rgba(29,78,216,.9));
+  color: #fff; border-color: rgba(167,139,250,.3);
+  box-shadow: 0 4px 16px rgba(109,40,217,.4), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.plan-btn.primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(109,40,217,.5); }
+.plan-btn.indigo {
+  background: linear-gradient(135deg,rgba(29,78,216,.9),rgba(7,89,133,.9));
+  color: #fff; border-color: rgba(96,165,250,.25);
+  box-shadow: 0 4px 16px rgba(29,78,216,.35);
+}
+.plan-btn.indigo:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+/* ── Testimonials ─────────────────────────────────────────── */
+.testi-section { background: rgba(255,255,255,0.02); padding: 88px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; max-width: 980px; margin: 0 auto; }
+.testi-card {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px; padding: 24px;
+  transition: transform .22s, box-shadow .22s;
+}
+.testi-card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(0,0,0,.4); border-color: rgba(139,92,246,.2); }
+.testi-stars { display: flex; gap: 3px; margin-bottom: 14px; }
+.testi-stars svg { color: #fbbf24; }
+.testi-text  { font-size: 14px; color: var(--text-2); line-height: 1.7; margin-bottom: 18px; }
+.testi-author { display: flex; align-items: center; gap: 10px; }
+.testi-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+}
+.testi-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.testi-role { font-size: 12px; color: var(--text-3); }
+
+/* ── FAQ ──────────────────────────────────────────────────── */
+.faq-section { padding: 88px 24px; }
+.faq-inner { max-width: 680px; margin: 0 auto; }
+.faq-item { border-top: 1px solid var(--border); }
+.faq-q {
+  width: 100%; padding: 18px 0; text-align: left;
+  background: transparent; border: none; color: var(--text);
+  font-size: 15px; font-weight: 600; font-family: inherit;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  transition: color .18s;
+}
+.faq-q:hover { color: var(--purple); }
+.faq-chevron { color: var(--text-3); font-size: 20px; transition: transform .25s, color .18s; flex-shrink: 0; line-height: 1; }
+.faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--purple); }
+.faq-a {
+  font-size: 14px; color: var(--text-2); line-height: 1.7;
+  max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .3s ease;
+}
+.faq-item.open .faq-a { max-height: 200px; padding-bottom: 20px; }
+
+/* ── CTA Banner ───────────────────────────────────────────── */
+.cta-section { padding: 0 24px 100px; }
+.cta-box {
+  max-width: 780px; margin: 0 auto;
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+  border-radius: 28px; padding: 64px 48px;
+  text-align: center; position: relative; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(124,58,237,.3), 0 8px 24px rgba(124,58,237,.2);
+}
+.cta-box::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.cta-box h2 {
+  font-size: clamp(26px,4vw,42px); font-weight: 800; letter-spacing: -.04em;
+  color: #fff; margin-bottom: 16px; line-height: 1.15; position: relative;
+}
+.cta-box p { font-size: 16px; color: rgba(255,255,255,.75); margin-bottom: 36px; line-height: 1.6; position: relative; }
+.cta-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; position: relative; }
+.btn-white {
+  padding: 13px 26px; border-radius: 12px; font-size: 15px; font-weight: 700;
+  font-family: inherit; cursor: pointer; text-decoration: none;
+  color: var(--purple); background: #fff; border: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15); transition: all .2s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.btn-white-ghost {
+  padding: 13px 22px; border-radius: 12px; font-size: 15px; font-weight: 600;
+  font-family: inherit; cursor: pointer; text-decoration: none;
+  color: rgba(255,255,255,.85); background: rgba(255,255,255,.12);
+  border: 1.5px solid rgba(255,255,255,.25); transition: all .2s;
+}
+.btn-white-ghost:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+/* ── Footer ───────────────────────────────────────────────── */
+footer {
+  background: rgba(255,255,255,0.02); border-top: 1px solid var(--border);
+  padding: 32px 48px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.footer-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 14px; font-weight: 700; color: var(--text); }
+.footer-links { display: flex; gap: 20px; }
+.footer-links a { font-size: 13px; color: var(--text-3); text-decoration: none; transition: color .18s; }
+.footer-links a:hover { color: var(--purple); }
+.footer-copy { font-size: 12px; color: var(--text-3); }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 920px) {
+  .features-grid, .plans-grid, .testi-grid { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; }
+  .stats-inner { grid-template-columns: repeat(2,1fr); }
+  .stat-item:nth-child(2) { border-right: none; }
+  nav { padding: 0 20px; }
+}
+@media (max-width: 600px) {
+  .nav-links .nav-link:not(.nav-link-primary) { display: none; }
+  footer { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .cta-box { padding: 40px 24px; }
+  .stats-inner { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ═══════════════════════════════════════════════════ -->
+<nav id="navbar">
+  <a href="/" class="nav-logo">
+    myreplai
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M16 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+    </svg>
+  </a>
+  <div class="nav-links">
+    <a href="#features"  class="nav-link">Features</a>
+    <a href="#preise"    class="nav-link">Preise</a>
+    <a href="/login"     class="nav-link">Anmelden</a>
+    <a href="/login"     class="nav-link nav-link-primary">Kostenlos starten →</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
+<section class="hero">
+  <!-- Dark background orbs -->
+  <div class="hero-orb" style="width:700px;height:700px;background:radial-gradient(circle,rgba(109,40,217,0.45),transparent 65%);top:-250px;left:-200px;--dur:22s;--x:30px;--y:-20px;"></div>
+  <div class="hero-orb" style="width:550px;height:550px;background:radial-gradient(circle,rgba(29,78,216,0.35),transparent 65%);bottom:-150px;right:-150px;--dur:28s;--x:-20px;--y:15px;"></div>
+  <div class="hero-orb" style="width:400px;height:400px;background:radial-gradient(circle,rgba(8,145,178,0.2),transparent 65%);top:40%;right:10%;--dur:34s;--x:15px;--y:25px;"></div>
+
+  <div class="hero-label">
+    <span class="pill">NEU</span>
+    KI-Chatbot für deinen Lebenslauf — 24/7 aktiv
+  </div>
+
+  <h1>
+    Dein Lebenslauf<br/>
+    <em>antwortet automatisch.</em>
+  </h1>
+
+  <p class="hero-sub">
+    Recruiter stellen Fragen — dein KI-Assistent antwortet sofort mit deinen echten CV-Daten,
+    deiner Verfügbarkeit und deinen Projekten. Rund um die Uhr.
+  </p>
+
+  <div class="hero-btns">
+    <a href="/login" class="btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      7 Tage kostenlos testen
+    </a>
+    <a href="#wie-es-funktioniert" class="btn-ghost">Wie funktioniert's?</a>
+  </div>
+
+  <div class="hero-trust">
+    <span class="hero-trust-item">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Keine Kreditkarte nötig
+    </span>
+    <span class="hero-trust-dot">·</span>
+    <span class="hero-trust-item">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      7 Tage gratis
+    </span>
+    <span class="hero-trust-dot">·</span>
+    <span class="hero-trust-item">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Jederzeit kündbar
+    </span>
+  </div>
+
+  <div class="hero-proof">
+    <div class="proof-avatars">
+      <div class="proof-avatar" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">L</div>
+      <div class="proof-avatar" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)">J</div>
+      <div class="proof-avatar" style="background:linear-gradient(135deg,#059669,#047857)">S</div>
+      <div class="proof-avatar" style="background:linear-gradient(135deg,#d97706,#b45309)">K</div>
+    </div>
+    <span class="proof-text">Von <strong>Entwicklern & Designern</strong> eingesetzt</span>
+  </div>
+
+  <!-- Chat Mock -->
+  <div class="hero-mock">
+    <div class="mock-window">
+      <div class="mock-bar">
+        <div class="mock-dots">
+          <div class="mock-dot" style="background:#fc8181"></div>
+          <div class="mock-dot" style="background:#f6ad55"></div>
+          <div class="mock-dot" style="background:#68d391"></div>
+        </div>
+        <div class="mock-bar-title">CV Chatbot — Max Mustermann</div>
+        <div class="mock-bar-badge">● Online</div>
+      </div>
+      <div class="mock-body">
+        <div class="mock-msg user">
+          <div class="mock-av" style="background:#f3f4f6">👤</div>
+          <div class="mock-bubble">Hallo! Wie viele Jahre Erfahrung hat Max in React?</div>
+        </div>
+        <div class="mock-msg bot">
+          <div class="mock-av" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-linecap="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#fff" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div class="mock-bubble">Max hat <strong>4 Jahre React-Erfahrung</strong> seit 2021 — u.a. ein SaaS-Dashboard und eine E-Commerce Plattform mit 50k+ Nutzern. Soll ich mehr über seine Projekte erzählen? 😊</div>
+        </div>
+        <div class="mock-msg user">
+          <div class="mock-av" style="background:#f3f4f6">👤</div>
+          <div class="mock-bubble">Ist er offen für Remote-Stellen?</div>
+        </div>
+        <div class="mock-msg bot">
+          <div class="mock-av" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-linecap="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#fff" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div class="mock-bubble">Ja — Max bevorzugt <strong>Remote oder Hybrid</strong> aus Berlin. Er ist <strong>Di–Do verfügbar</strong> für ein Erstgespräch. Möchtest du deine Kontaktdaten hinterlassen?</div>
+        </div>
+        <div class="mock-msg bot" style="padding-left:37px">
+          <div class="mock-typing"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS ══════════════════════════════════════════════════ -->
+<section class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <div class="stat-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="stat-num" data-target="24" data-suffix="/7">0</div>
+      <div class="stat-label">Immer erreichbar</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <div class="stat-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="stat-num" data-prefix="&lt;" data-target="2" data-suffix="s">–</div>
+      <div class="stat-label">Antwortzeit</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <div class="stat-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="stat-num" data-target="100" data-suffix="%">0</div>
+      <div class="stat-label">Echte CV-Daten</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <div class="stat-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="stat-num" data-target="0" data-suffix=" Aussetzer">–</div>
+      <div class="stat-label">Verpasste Anfragen</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ═══════════════════════════════════════════════ -->
+<section id="features">
+  <div class="section-header reveal">
+    <div class="section-label">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Features
+    </div>
+    <h2>Alles was du brauchst.<br/>Nichts was du nicht brauchst.</h2>
+    <p>Einmal einrichten, dauerhaft profitieren. Setup dauert unter 5 Minuten.</p>
+  </div>
+
+  <div class="features-section">
+    <div class="features-grid">
+
+      <div class="feature-card reveal">
+        <div class="feat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/>
+            <path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>
+          </svg>
+        </div>
+        <div class="feat-title">KI antwortet für dich</div>
+        <div class="feat-desc">Der Chatbot liest deine Dokumente und antwortet präzise auf Fragen zu Erfahrung, Skills und Projekten — in deinem Ton.</div>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div class="feat-title">CV & Dokumente hochladen</div>
+        <div class="feat-desc">PDF, DOCX, TXT — lade Lebenslauf, Zertifikate oder Projektbeschreibungen hoch. Bis zu 20 MB, unbegrenzte Anzahl.</div>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.14 9.8 19.79 19.79 0 0 1 1.09 1.18 2 2 0 0 1 3.08 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/>
+          </svg>
+        </div>
+        <div class="feat-title">Sofort-Benachrichtigungen</div>
+        <div class="feat-desc">Sobald ein Recruiter Interesse zeigt, bekommst du sofort eine E-Mail und Push-Benachrichtigung mit allen Kontaktdaten.</div>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <div class="feat-title">Verfügbarkeit kommunizieren</div>
+        <div class="feat-desc">Definiere deinen Wochenplan. Der Chatbot teilt Recruitern automatisch mit wann du für Gespräche erreichbar bist.</div>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </div>
+        <div class="feat-title">Selbstkorrigierende KI</div>
+        <div class="feat-desc">Die KI prüft ihre eigenen Antworten vor dem Senden — für maximale Genauigkeit und natürliche Formulierungen.</div>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <div class="feat-title">Dein persönlicher Link</div>
+        <div class="feat-desc">Einzigartiger Link (z.B. /chat/max-mustermann) den du auf LinkedIn, im CV oder in der E-Mail-Signatur teilst.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ════════════════════════════════════════════ -->
+<section id="wie-es-funktioniert" class="how-section">
+  <div class="section-header reveal" style="padding-top:0">
+    <div class="section-label">So funktioniert's</div>
+    <h2>In 3 Schritten live</h2>
+    <p>Kein technisches Wissen nötig. Kein Setup-Stress. Einfach hochladen, teilen, fertig.</p>
+  </div>
+  <div class="how-inner">
+    <div class="how-grid">
+      <div class="how-step reveal">
+        <div class="how-step-num">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Account erstellen & CV hochladen</h3>
+          <p>Registriere dich, lade deinen Lebenslauf (PDF oder DOCX) hoch und füll dein Profil aus. Die KI extrahiert automatisch alle relevanten Informationen aus deinen Dokumenten.</p>
+        </div>
+      </div>
+      <div class="how-step reveal reveal-delay-1">
+        <div class="how-step-num">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Persönlichen Link teilen</h3>
+          <p>Du bekommst einen einzigartigen Chatbot-Link. Trag ihn in dein LinkedIn-Profil ein, in dein PDF-CV oder in die E-Mail-Signatur. Recruiter klicken und können sofort Fragen stellen.</p>
+        </div>
+      </div>
+      <div class="how-step reveal reveal-delay-2">
+        <div class="how-step-num">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Leads empfangen & eingestellt werden</h3>
+          <p>Interessierte Recruiter hinterlassen ihre Kontaktdaten direkt im Chat. Du bekommst sofort eine Benachrichtigung und siehst alle Gespräche übersichtlich im Dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRICING ═════════════════════════════════════════════════ -->
+<section id="preise">
+  <div class="section-header reveal">
+    <div class="section-label">Preise</div>
+    <h2>Einfach. Transparent.<br/>Keine versteckten Kosten.</h2>
+    <p>Monatlich kündbar. EU-MwSt. automatisch über Paddle abgewickelt.</p>
+  </div>
+  <div class="pricing-section">
+    <div class="plans-grid">
+
+      <!-- Basic -->
+      <div class="plan-card basic reveal reveal-delay-1">
+        <div class="plan-tag">Basic</div>
+        <div class="trial-badge">7 Tage gratis testen — jederzeit kündbar</div>
+        <div class="lp-plan-toggle">
+          <button class="active" id="lp-basic-mo" onclick="lpSetBilling('basic','monthly')">Monatlich</button>
+          <button id="lp-basic-yr" onclick="lpSetBilling('basic','yearly')">Jährlich <span class="save-chip">−22%</span></button>
+        </div>
+        <div class="plan-price-row">
+          <span class="plan-eur">€</span>
+          <span class="plan-price" id="lp-price-basic">8,99</span>
+          <span class="plan-per">/ Monat</span>
+        </div>
+        <div class="plan-billed" id="lp-billed-basic">Monatlich abgerechnet</div>
+        <div class="plan-desc-short">Perfekt für den Einstieg — alles Wesentliche inklusive.</div>
+        <ul class="plan-feats">
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span><strong>200 Nachrichten</strong> / Monat</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>3 Dokumente (max. 5 MB)</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>Wochenplan-Anzeige</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>E-Mail-Benachrichtigung</span></li>
+          <li class="no"><svg class="feat-no" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Push-Benachrichtigungen</span></li>
+          <li class="no"><svg class="feat-no" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Kalender-Integration</span></li>
+          <li class="no"><svg class="feat-no" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span>Chat-Archiv &amp; Leads</span></li>
+        </ul>
+        <a href="/pricing" class="plan-btn" id="lp-btn-basic">7 Tage gratis — dann €8,99 / Monat</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="plan-card pro reveal reveal-delay-2">
+        <div class="popular-tag">⭐ Empfohlen</div>
+        <div class="plan-tag">Pro</div>
+        <div class="trial-badge">7 Tage gratis testen — jederzeit kündbar</div>
+        <div class="lp-plan-toggle">
+          <button class="active" id="lp-pro-mo" onclick="lpSetBilling('pro','monthly')">Monatlich</button>
+          <button id="lp-pro-yr" onclick="lpSetBilling('pro','yearly')">Jährlich <span class="save-chip">−33%</span></button>
+        </div>
+        <div class="plan-price-row">
+          <span class="plan-eur">€</span>
+          <span class="plan-price" id="lp-price-pro">14,99</span>
+          <span class="plan-per">/ Monat</span>
+        </div>
+        <div class="plan-billed" id="lp-billed-pro">Monatlich abgerechnet</div>
+        <div class="plan-desc-short">Alles was du brauchst — ohne Kompromisse.</div>
+        <ul class="plan-feats">
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Unbegrenzte Nachrichten</strong></span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Unbegrenzte Dokumente</strong> (20 MB)</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>E-Mail + Push-Benachrichtigungen</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>Kalender-Integration (Google etc.)</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>Chat-Archiv &amp; Lead-Verwaltung</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>Reflection-Loop KI</span></li>
+          <li><svg class="feat-yes" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>Priorität-Support</span></li>
+        </ul>
+        <a href="/pricing" class="plan-btn primary" id="lp-btn-pro">7 Tage gratis — dann €14,99 / Monat</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ TESTIMONIALS ════════════════════════════════════════════ -->
+<section class="testi-section">
+  <div class="section-header reveal" style="padding-top:0">
+    <div class="section-label">Stimmen</div>
+    <h2>Was andere sagen</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <p class="testi-text">"Meinen CV Chatbot Link in LinkedIn eingetragen — binnen 3 Tagen hatte ich 2 neue Recruiter-Kontakte ohne selbst aktiv zu sein."</p>
+      <div class="testi-author">
+        <div class="testi-av">L</div>
+        <div><div class="testi-name">Lena K.</div><div class="testi-role">Frontend Developer, München</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-stars">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <p class="testi-text">"Der Chatbot beantwortet Fragen zu meinen Projekten präziser als ich es manchmal selbst täte. Recruiter sind beeindruckt von der Schnelligkeit."</p>
+      <div class="testi-author">
+        <div class="testi-av">J</div>
+        <div><div class="testi-name">Jonas M.</div><div class="testi-role">Full-Stack Engineer, Berlin</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-2">
+      <div class="testi-stars">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <p class="testi-text">"Setup war in 5 Minuten erledigt. CV hochgeladen, Link geteilt — und abends hatte ich schon die erste Lead-Benachrichtigung."</p>
+      <div class="testi-author">
+        <div class="testi-av">S</div>
+        <div><div class="testi-name">Sara B.</div><div class="testi-role">UX Designer, Hamburg</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ════════════════════════════════════════════════════ -->
+<section class="faq-section">
+  <div class="section-header reveal" style="padding-top:0">
+    <div class="section-label">FAQ</div>
+    <h2>Häufige Fragen</h2>
+  </div>
+  <div class="faq-inner">
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">Welche Dateiformate kann ich hochladen?<span class="faq-chevron">›</span></button>
+      <div class="faq-a">PDF, DOCX und TXT — bis zu 20 MB pro Datei (Pro-Plan). Mehrere Dokumente gleichzeitig möglich: CV, Anschreiben, Projektbeschreibungen, Zertifikate.</div>
+    </div>
+    <div class="faq-item reveal reveal-delay-1">
+      <button class="faq-q" onclick="toggleFaq(this)">Kann ich jederzeit kündigen?<span class="faq-chevron">›</span></button>
+      <div class="faq-a">Ja — monatliche Pläne können zum Ende des Abrechnungszeitraums gekündigt werden. Pro Yearly läuft 12 Monate. Kündigung direkt im Paddle Customer Portal, ohne E-Mail oder Formular.</div>
+    </div>
+    <div class="faq-item reveal reveal-delay-2">
+      <button class="faq-q" onclick="toggleFaq(this)">Wie sicher sind meine Daten?<span class="faq-chevron">›</span></button>
+      <div class="faq-a">Deine Dokumente werden verschlüsselt gespeichert und sind nur für deinen Account zugänglich. Der Chatbot gibt nur Informationen aus deinen Dokumenten weiter — keine Zugangsdaten oder Passwörter.</div>
+    </div>
+    <div class="faq-item reveal reveal-delay-1">
+      <button class="faq-q" onclick="toggleFaq(this)">Welche Zahlungsmethoden werden akzeptiert?<span class="faq-chevron">›</span></button>
+      <div class="faq-a">Kreditkarte, PayPal, Apple Pay, Google Pay, SEPA-Lastschrift und mehr — abgewickelt durch Paddle als Merchant of Record. EU-MwSt. wird automatisch korrekt berechnet.</div>
+    </div>
+    <div class="faq-item reveal reveal-delay-2">
+      <button class="faq-q" onclick="toggleFaq(this)">Gibt es eine Testphase?<span class="faq-chevron">›</span></button>
+      <div class="faq-a">Derzeit keine kostenlose Testphase. Du kannst aber innerhalb von 14 Tagen kündigen wenn du nicht zufrieden bist — kein Risiko.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ════════════════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="cta-box reveal">
+    <h2>Bereit deinen Chatbot<br/>zu aktivieren?</h2>
+    <p>Einmal einrichten, dauerhaft profitieren.<br/>Recruiter fragen — deine KI antwortet. Rund um die Uhr.</p>
+    <div class="cta-btns">
+      <a href="/login" class="btn-white">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        7 Tage kostenlos testen
+      </a>
+      <a href="#preise" class="btn-white-ghost">Preise ansehen</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ═════════════════════════════════════════════════ -->
+<footer>
+  <a href="/" class="footer-logo" style="font-family:'Lora',sans-serif;font-weight:600;display:inline-flex;align-items:center;gap:5px;">
+    myreplai
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+      <path d="M10 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M16 3l-6 7 6 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+    </svg>
+  </a>
+  <div class="footer-links">
+    <a href="#features">Features</a>
+    <a href="#preise">Preise</a>
+    <a href="/login">Anmelden</a>
+    <a href="/pricing">Vollständige Preisseite</a>
+    <a href="/datenschutz">Datenschutz</a>
+    <a href="/impressum">Impressum</a>
+  </div>
+  <div class="footer-copy">© 2026 myreplai · Powered by Mistral AI</div>
+</footer>
+
+<script>
+// ── Scroll Reveal ─────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── Nav Scroll Shadow ─────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+}, { passive: true });
+
+// ── Counter Animation ─────────────────────────────────────────
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = parseInt(el.dataset.target);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    if (isNaN(target)) return;
+
+    let start = 0;
+    const duration = 1200;
+    const step = timestamp => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = prefix + Math.floor(ease * target) + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    counterObserver.unobserve(el);
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.stat-num[data-target]').forEach(el => counterObserver.observe(el));
+
+// ── FAQ ───────────────────────────────────────────────────────
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// ── Landing Page Plan Toggles ──────────────────────────────
+const LP_DATA = {
+  basic: {
+    monthly: { price: '8,99', billed: 'Monatlich abgerechnet',                                btn: '7 Tage gratis — dann €8,99 / Monat' },
+    yearly:  { price: '6,99', billed: '<span class="save">€83,88 / Jahr — spare €24,00</span>', btn: '7 Tage gratis — dann €83,88 / Jahr' },
+  },
+  pro: {
+    monthly: { price: '14,99', billed: 'Monatlich abgerechnet',                                 btn: '7 Tage gratis — dann €14,99 / Monat' },
+    yearly:  { price: '9,99',  billed: '<span class="save">€119,88 / Jahr — spare €60,00</span>', btn: '7 Tage gratis — dann €119,88 / Jahr' },
+  },
+};
+function lpSetBilling(plan, billing) {
+  const d = LP_DATA[plan][billing];
+  document.getElementById(`lp-${plan}-mo`).classList.toggle('active', billing === 'monthly');
+  document.getElementById(`lp-${plan}-yr`).classList.toggle('active', billing === 'yearly');
+  document.getElementById(`lp-price-${plan}`).textContent = d.price;
+  document.getElementById(`lp-billed-${plan}`).innerHTML  = d.billed;
+  document.getElementById(`lp-btn-${plan}`).textContent   = d.btn;
+}
+</script>
+</body>
+</html>
